@@ -1,7 +1,8 @@
 import { useState, MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Flame, Coffee, Utensils, X, ArrowUpRight } from 'lucide-react';
+import { Sparkles, Flame, Coffee, Utensils, X, ArrowUpRight, MessageCircle } from 'lucide-react';
 import { CafeConfig, MenuItem } from '../types';
+import DeliveryPartners from './DeliveryPartners';
 
 interface MenuSectionProps {
   config: CafeConfig;
@@ -188,8 +189,13 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
           ))}
         </div>
 
+        {/* Delivery Partners Order Online Banner */}
+        <div className="mt-14">
+          <DeliveryPartners config={config} variant="banner" />
+        </div>
+
         {/* Bottom Menu Notice & Table CTA */}
-        <div className="mt-16 pt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="mt-12 pt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
           <p className="text-xs text-[#A39F99] font-sans-clean max-w-md text-center sm:text-left">
             We happily accommodate oat, almond, and lactose-free dairy upon request. Please inform our baristas of any allergies before ordering.
           </p>
@@ -197,9 +203,10 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
           <button
             onClick={onOpenReservation}
             data-cursor="button"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-3 bg-transparent border border-[#8B5E3C] hover:bg-[#8B5E3C] text-[#8B5E3C] hover:text-[#0C0C0C] px-8 py-4 rounded-full font-sans-clean font-semibold tracking-[0.25em] text-xs transition-all duration-300 active:scale-95"
+            className="w-full sm:w-auto inline-flex items-center justify-center space-x-3 bg-[#8B5E3C] hover:bg-[#A6734B] text-[#0C0C0C] px-8 py-4 rounded-full font-sans-clean font-bold tracking-[0.2em] text-xs transition-all duration-300 shadow-lg active:scale-95"
           >
-            <span>JOIN US FOR COFFEE</span>
+            <MessageCircle className="w-4 h-4 fill-current" />
+            <span>BOOK A SEAT ON WHATSAPP</span>
           </button>
         </div>
       </div>

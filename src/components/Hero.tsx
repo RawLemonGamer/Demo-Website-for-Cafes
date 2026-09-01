@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Compass, Sparkles, MessageCircle } from 'lucide-react';
 import { CafeConfig } from '../types';
+import DeliveryPartners from './DeliveryPartners';
 
 interface HeroProps {
   config: CafeConfig;
@@ -128,25 +129,35 @@ export default function Hero({ config, onOpenReservation }: HeroProps) {
           </div>
 
           {/* Interactive CTAs */}
-          <div className="md:col-span-4 lg:col-span-5 flex flex-col sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center gap-4">
-            <button
-              onClick={scrollToMenu}
-              data-cursor="taste"
-              data-cursor-text="MENU"
-              className="group flex items-center justify-center space-x-3 bg-[#8B5E3C] hover:bg-[#A6734B] text-[#0C0C0C] px-7 py-4 rounded-full font-sans-clean font-semibold tracking-[0.2em] text-xs transition-all duration-300 shadow-[0_6px_24px_rgba(139,94,60,0.35)] hover:shadow-[0_8px_32px_rgba(139,94,60,0.55)] active:scale-95"
-            >
-              <span>EXPLORE MENU</span>
-              <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-            </button>
+          <div className="md:col-span-4 lg:col-span-5 flex flex-col items-stretch lg:items-end gap-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+              <button
+                onClick={onOpenReservation}
+                data-cursor="button"
+                className="group flex items-center justify-center space-x-2.5 bg-[#8B5E3C] hover:bg-[#A6734B] text-[#0C0C0C] px-7 py-4 rounded-full font-sans-clean font-bold tracking-[0.2em] text-xs transition-all duration-300 shadow-[0_6px_24px_rgba(139,94,60,0.35)] hover:shadow-[0_8px_32px_rgba(139,94,60,0.55)] active:scale-95 whitespace-nowrap"
+              >
+                <MessageCircle className="w-4 h-4 fill-current" />
+                <span>BOOK A SEAT</span>
+              </button>
 
-            <button
-              onClick={scrollToVisit}
-              data-cursor="button"
-              className="group flex items-center justify-center space-x-2 border border-white/20 hover:border-[#8B5E3C] hover:bg-[#8B5E3C]/10 text-[#F5F2ED] px-7 py-4 rounded-full font-sans-clean font-medium tracking-[0.2em] text-xs transition-all duration-300"
-            >
-              <span>VISIT US</span>
-              <ArrowUpRight className="w-4 h-4 text-[#8B5E3C] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
+              <button
+                onClick={scrollToMenu}
+                data-cursor="taste"
+                data-cursor-text="MENU"
+                className="group flex items-center justify-center space-x-2 border border-white/20 hover:border-[#8B5E3C] hover:bg-[#8B5E3C]/10 text-[#F5F2ED] px-6 py-4 rounded-full font-sans-clean font-medium tracking-[0.2em] text-xs transition-all duration-300 whitespace-nowrap"
+              >
+                <span>EXPLORE MENU</span>
+                <ArrowDown className="w-4 h-4 text-[#8B5E3C] transition-transform duration-300 group-hover:translate-y-0.5" />
+              </button>
+            </div>
+
+            {/* Online Delivery Quick Options */}
+            <div className="flex items-center gap-2 pt-1 self-start lg:self-end">
+              <span className="text-[10px] font-sans-clean tracking-widest text-[#7C7771] uppercase">
+                ORDER ONLINE:
+              </span>
+              <DeliveryPartners config={config} variant="pills" />
+            </div>
           </div>
         </motion.div>
       </motion.div>

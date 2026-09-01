@@ -67,7 +67,10 @@ export interface CafeConfig {
     };
     phone: string;
     email: string;
-    notificationEmail?: string;
+    whatsappNumber: string;
+    whatsappMessage: string;
+    swiggyUrl: string;
+    zomatoUrl: string;
     instagramHandle: string;
     instagramUrl: string;
     googleMapsUrl: string;

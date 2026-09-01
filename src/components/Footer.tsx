@@ -143,6 +143,24 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
               INSTAGRAM
             </a>
             <span className="text-white/20">·</span>
+            <a
+              href={config.contact.swiggyUrl || 'https://www.swiggy.com'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#FC8019] transition-colors"
+            >
+              SWIGGY
+            </a>
+            <span className="text-white/20">·</span>
+            <a
+              href={config.contact.zomatoUrl || 'https://www.zomato.com'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#E23744] transition-colors"
+            >
+              ZOMATO
+            </a>
+            <span className="text-white/20">·</span>
             <span>DIRECT TRADE SPECIALTY ROAST</span>
           </div>
         </div>

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, ArrowUpRight, Phone, Clock, MapPin } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Phone, Clock } from 'lucide-react';
 import { CafeConfig } from '../types';
+import DeliveryPartners from './DeliveryPartners';
 
 interface NavigationProps {
   config: CafeConfig;
@@ -134,7 +135,12 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
           </div>
 
           {/* Desktop CTA & Mobile Toggle */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3 sm:space-x-4">
+            {/* Delivery Partner Quick Pills */}
+            <div className="hidden lg:flex items-center">
+              <DeliveryPartners config={config} variant="pills" />
+            </div>
+
             <button
               onClick={onOpenReservation}
               data-cursor="button"
@@ -172,7 +178,7 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
             className="fixed inset-0 z-40 bg-[#0C0C0C] text-[#F5F2ED] flex flex-col justify-between p-8 pt-28 md:hidden"
           >
             {/* Nav list */}
-            <div className="flex flex-col space-y-6">
+            <div className="flex flex-col space-y-5">
               <span className="text-[10px] font-sans-clean tracking-[0.3em] text-[#8B5E3C] uppercase">
                 INDEX · NAVIGATION
               </span>
@@ -187,9 +193,9 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
                     e.preventDefault();
                     handleNavClick(link.href);
                   }}
-                  className="group flex items-baseline justify-between border-b border-white/10 pb-3"
+                  className="group flex items-baseline justify-between border-b border-white/10 pb-2.5"
                 >
-                  <span className="font-serif-luxury text-3xl tracking-wider text-[#F5F2ED] group-hover:text-[#8B5E3C] transition-colors">
+                  <span className="font-serif-luxury text-2xl sm:text-3xl tracking-wider text-[#F5F2ED] group-hover:text-[#8B5E3C] transition-colors">
                     {link.name}
                   </span>
                   <span className="font-mono text-xs text-[#A39F99] group-hover:text-[#8B5E3C]">
@@ -199,8 +205,8 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
               ))}
             </div>
 
-            {/* Mobile Footer Info */}
-            <div className="space-y-6 pt-6 border-t border-white/10">
+            {/* Mobile Footer Info & Partners */}
+            <div className="space-y-4 pt-4 border-t border-white/10">
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);
@@ -208,10 +214,17 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
                 }}
                 className="w-full py-4 text-center bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.25em] text-xs rounded-full shadow-lg active:scale-95"
               >
-                BOOK A SEAT
+                BOOK A SEAT (WHATSAPP)
               </button>
 
-              <div className="grid grid-cols-2 gap-4 text-xs text-[#A39F99] font-sans-clean">
+              <div className="flex flex-col space-y-2">
+                <span className="text-[10px] font-sans-clean font-semibold tracking-widest text-[#A39F99] uppercase">
+                  ORDER HOME DELIVERY:
+                </span>
+                <DeliveryPartners config={config} variant="pills" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 text-xs text-[#A39F99] font-sans-clean pt-1">
                 <div className="flex items-center space-x-2">
                   <Clock className="w-3.5 h-3.5 text-[#8B5E3C]" />
                   <span>{config.contact.hours.time}</span>

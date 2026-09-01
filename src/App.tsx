@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Lenis from 'lenis';
 import { defaultCafeConfig } from './config/cafe';
 import { CafeConfig } from './types';
-import { fetchCustomConfig } from './services/api';
+import { redirectToWhatsAppBooking } from './lib/links';
 
 // Components
 import Preloader from './components/Preloader';
@@ -21,51 +21,17 @@ import InstagramSection from './components/InstagramSection';
 import VisitSection from './components/VisitSection';
 import FinalCTA from './components/FinalCTA';
 import Footer from './components/Footer';
-import ReservationModal from './components/ReservationModal';
-import PitchCustomizerDrawer from './components/PitchCustomizerDrawer';
 
 export default function App() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isReservationOpen, setIsReservationOpen] = useState(false);
-  const [cafeConfig, setCafeConfig] = useState<CafeConfig>(defaultCafeConfig);
-  const [isOwnerUnlocked, setIsOwnerUnlocked] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem('is_owner_authenticated') === 'true' || sessionStorage.getItem('ember_admin_auth') === 'true';
-    } catch (_) {
-      return false;
-    }
-  });
+  const [cafeConfig] = useState<CafeConfig>(defaultCafeConfig);
 
-  const unlockOwner = () => {
-    setIsOwnerUnlocked(true);
-    try {
-      sessionStorage.setItem('is_owner_authenticated', 'true');
-      sessionStorage.setItem('ember_admin_auth', 'true');
-    } catch (_) {}
+  const handleBookSeat = () => {
+    redirectToWhatsAppBooking(cafeConfig);
   };
-
-  const lockOwner = () => {
-    setIsOwnerUnlocked(false);
-    try {
-      sessionStorage.removeItem('is_owner_authenticated');
-      sessionStorage.removeItem('ember_admin_auth');
-    } catch (_) {}
-  };
-
-  // Hydrate custom configuration if saved on backend
-  useEffect(() => {
-    async function loadConfig() {
-      const custom = await fetchCustomConfig();
-      if (custom) {
-        setCafeConfig(custom);
-      }
-    }
-    loadConfig();
-  }, []);
 
   // Initialize Lenis smooth scroll
   useEffect(() => {
-    // Check if user prefers reduced motion
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
       return;
@@ -113,7 +79,7 @@ export default function App() {
       {/* Floating Luxury Navigation */}
       <Navigation
         config={cafeConfig}
-        onOpenReservation={() => setIsReservationOpen(true)}
+        onOpenReservation={handleBookSeat}
       />
 
       {/* Main Website Flow */}
@@ -121,7 +87,7 @@ export default function App() {
         {/* 1. Hero Section */}
         <Hero
           config={cafeConfig}
-          onOpenReservation={() => setIsReservationOpen(true)}
+          onOpenReservation={handleBookSeat}
         />
 
         {/* 2. Brand Introduction & Philosophy */}
@@ -133,13 +99,13 @@ export default function App() {
         {/* 4. Editorial Menu with Cursor-Follow Previews */}
         <MenuSection
           config={cafeConfig}
-          onOpenReservation={() => setIsReservationOpen(true)}
+          onOpenReservation={handleBookSeat}
         />
 
         {/* 5. Featured Dish (Today's Obsession — Basque Cheesecake) */}
         <FeaturedDish
           config={cafeConfig}
-          onOpenReservation={() => setIsReservationOpen(true)}
+          onOpenReservation={handleBookSeat}
         />
 
         {/* 6. Brand Story & Craft Metrics */}
@@ -157,38 +123,22 @@ export default function App() {
         {/* 10. Visit & Custom Architectural Map */}
         <VisitSection
           config={cafeConfig}
-          onOpenReservation={() => setIsReservationOpen(true)}
+          onOpenReservation={handleBookSeat}
         />
 
         {/* 11. Final Cinematic Climax CTA */}
         <FinalCTA
           config={cafeConfig}
-          onOpenReservation={() => setIsReservationOpen(true)}
+          onOpenReservation={handleBookSeat}
         />
       </main>
 
       {/* 12. Minimal Luxury Footer */}
       <Footer
         config={cafeConfig}
-        onOpenReservation={() => setIsReservationOpen(true)}
-      />
-
-      {/* Table Reservation Modal */}
-      <ReservationModal
-        isOpen={isReservationOpen}
-        onClose={() => setIsReservationOpen(false)}
-        config={cafeConfig}
-      />
-
-      {/* Agency Sales Pitch & Live Brand Customizer (Locked to Owner) */}
-      <PitchCustomizerDrawer
-        currentConfig={cafeConfig}
-        onUpdateConfig={(newConfig) => setCafeConfig(newConfig)}
-        onResetConfig={() => setCafeConfig(defaultCafeConfig)}
-        isOwnerUnlocked={isOwnerUnlocked}
-        onUnlockOwner={unlockOwner}
-        onLockOwner={lockOwner}
+        onOpenReservation={handleBookSeat}
       />
     </div>
   );
 }
+
