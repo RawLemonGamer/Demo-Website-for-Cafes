@@ -1,6 +1,7 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
+import nodemailer from "nodemailer";
 import { createServer as createViteServer } from "vite";
 
 interface ReservationRecord {
@@ -8,6 +9,7 @@ interface ReservationRecord {
   bookingRef: string;
   fullName: string;
   phone: string;
+  email?: string;
   date: string;
   time: string;
   guests: number;
@@ -21,6 +23,196 @@ interface ReservationRecord {
 const DATA_DIR = path.join(process.cwd(), "data");
 const RESERVATIONS_FILE = path.join(DATA_DIR, "reservations.json");
 const CONFIG_FILE = path.join(DATA_DIR, "config.json");
+
+// Default notification email (changeable by owner in admin panel/config)
+const DEFAULT_NOTIFICATION_EMAIL = process.env.RESERVATION_NOTIFICATION_EMAIL || "silatharva@gmail.com";
+
+// Email Notification Transporter Helper
+function createMailTransporter() {
+  const host = process.env.SMTP_HOST;
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  const port = Number(process.env.SMTP_PORT) || 587;
+
+  if (host && user && pass) {
+    return nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+    });
+  }
+
+  // Fallback direct JSON transport for development & container environments
+  return nodemailer.createTransport({
+    jsonTransport: true,
+  });
+}
+
+// Generate luxury branded HTML email body
+function generateReservationEmailHtml(res: ReservationRecord, brandName = "EMBER & OAK") {
+  return `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Table Reservation - ${brandName}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0C0C0C; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #F5F2ED;">
+  <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #0C0C0C; padding: 40px 10px;">
+    <tr>
+      <td align="center">
+        <table width="600" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; width: 100%; background-color: #181818; border: 1px solid #8B5E3C40; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8);">
+          
+          <!-- Header Bar -->
+          <tr>
+            <td style="background-color: #121212; padding: 24px 32px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left;">
+              <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td>
+                    <span style="font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: #8B5E3C; font-weight: 600; display: block; margin-bottom: 4px;">Host & Concierge Dispatch</span>
+                    <h1 style="margin: 0; font-size: 22px; font-family: 'Playfair Display', Georgia, serif; color: #F5F2ED; font-weight: 600; letter-spacing: 0.05em;">${brandName}</h1>
+                  </td>
+                  <td align="right" valign="middle">
+                    <span style="background-color: rgba(139,94,60,0.2); border: 1px solid rgba(139,94,60,0.5); color: #8B5E3C; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; font-family: monospace;">NEW BOOKING</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Alert Banner -->
+          <tr>
+            <td style="padding: 32px 32px 20px 32px;">
+              <h2 style="margin: 0 0 8px 0; font-size: 20px; color: #F5F2ED; font-family: 'Playfair Display', Georgia, serif;">New Table Reservation Received</h2>
+              <p style="margin: 0; font-size: 13px; color: #A39F99; line-height: 1.6;">
+                A guest has just booked a seat via the website. All details have been logged into the host console.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Key Details Grid -->
+          <tr>
+            <td style="padding: 0 32px 28px 32px;">
+              <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #202020; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 20px;">
+                
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em; width: 35%;">Booking Ref</td>
+                  <td style="padding: 8px 12px; color: #F5F2ED; font-size: 13px; font-family: monospace; font-weight: 700; letter-spacing: 0.1em;">${res.bookingRef}</td>
+                </tr>
+
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">Guest Name</td>
+                  <td style="padding: 8px 12px; color: #F5F2ED; font-size: 14px; font-weight: 600;">${res.fullName}</td>
+                </tr>
+
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">Contact Phone</td>
+                  <td style="padding: 8px 12px; color: #F5F2ED; font-size: 13px;">
+                    <a href="tel:${res.phone}" style="color: #8B5E3C; text-decoration: none; font-weight: 500;">${res.phone}</a>
+                  </td>
+                </tr>
+
+                ${res.email ? `
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">Guest Email</td>
+                  <td style="padding: 8px 12px; color: #F5F2ED; font-size: 13px;">
+                    <a href="mailto:${res.email}" style="color: #8B5E3C; text-decoration: none;">${res.email}</a>
+                  </td>
+                </tr>
+                ` : ''}
+
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">Date & Slot</td>
+                  <td style="padding: 8px 12px; color: #F5F2ED; font-size: 13px; font-weight: 600;">${res.date} · ${res.time}</td>
+                </tr>
+
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">Party Size</td>
+                  <td style="padding: 8px 12px; color: #F5F2ED; font-size: 13px; font-weight: 600;">${res.guests} Guests</td>
+                </tr>
+
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">Seating Zone</td>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 13px; font-weight: 500;">${res.seatingZone}</td>
+                </tr>
+
+                ${res.specialNotes ? `
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;" valign="top">Special Requests</td>
+                  <td style="padding: 8px 12px; color: #D4CEBE; font-size: 12px; font-style: italic; line-height: 1.5;">"${res.specialNotes}"</td>
+                </tr>
+                ` : ''}
+
+                <tr>
+                  <td style="padding: 8px 12px; color: #8B5E3C; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.1em;">Status</td>
+                  <td style="padding: 8px 12px;">
+                    <span style="background-color: #103820; color: #4ade80; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">CONFIRMED</span>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer Information -->
+          <tr>
+            <td style="background-color: #121212; padding: 20px 32px; border-top: 1px solid rgba(255,255,255,0.08); text-align: center;">
+              <p style="margin: 0 0 6px 0; font-size: 11px; color: #706B66;">
+                This automated dispatch was delivered from your <strong>${brandName}</strong> booking engine.
+              </p>
+              <p style="margin: 0; font-size: 10px; color: #555555; font-family: monospace;">
+                Logged at ${new Date(res.createdAt).toUTCString()} · Source: ${res.source || 'Website'}
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `;
+}
+
+// Dispatch email notification helper
+async function dispatchReservationNotification(res: ReservationRecord, targetEmail?: string, brandName = "EMBER & OAK") {
+  const savedConfig = readSavedConfig();
+  const recipient = targetEmail || savedConfig?.contact?.notificationEmail || savedConfig?.contact?.email || DEFAULT_NOTIFICATION_EMAIL;
+
+  console.log(`[EMAIL DISPATCH] Preparing reservation notification for: ${recipient} (Booking ${res.bookingRef})`);
+
+  try {
+    const transporter = createMailTransporter();
+    const mailOptions = {
+      from: process.env.SMTP_FROM || `"Ember & Oak Host" <no-reply@emberandoak.in>`,
+      to: recipient,
+      subject: `🛎️ New Reservation [${res.bookingRef}] - ${res.fullName} (${res.guests} guests)`,
+      text: `NEW TABLE RESERVATION - ${brandName}
+Booking Ref: ${res.bookingRef}
+Guest Name: ${res.fullName}
+Phone: ${res.phone}
+${res.email ? `Email: ${res.email}\n` : ''}Date: ${res.date}
+Time: ${res.time}
+Guests: ${res.guests}
+Seating Zone: ${res.seatingZone}
+${res.specialNotes ? `Special Notes: ${res.specialNotes}\n` : ''}
+Status: ${res.status.toUpperCase()}
+Created: ${res.createdAt}
+      `,
+      html: generateReservationEmailHtml(res, brandName),
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`[EMAIL DISPATCH SUCCESS] Delivered to ${recipient}. MessageId: ${info.messageId || 'simulated-ok'}`);
+    return { success: true, recipient, messageId: info.messageId || 'simulated-ok' };
+  } catch (err: any) {
+    console.error(`[EMAIL DISPATCH ERROR] Failed to send email to ${recipient}:`, err?.message || err);
+    return { success: false, recipient, error: err?.message || String(err) };
+  }
+}
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -142,9 +334,9 @@ async function startServer() {
     });
   });
 
-  // POST create a new reservation (Book a Seat)
-  app.post("/api/reservations", (req, res) => {
-    const { fullName, phone, date, time, guests, seatingZone, specialNotes } = req.body;
+  // POST create a new reservation (Book a Seat) & send email alert
+  app.post("/api/reservations", async (req, res) => {
+    const { fullName, phone, email, date, time, guests, seatingZone, specialNotes, notificationEmail } = req.body;
 
     if (!fullName || !phone) {
       return res.status(400).json({
@@ -153,32 +345,94 @@ async function startServer() {
       });
     }
 
-    const bookingRef = `EO-${Math.floor(1000 + Math.random() * 9000)}`;
+    const bookingRef = req.body.bookingRef || `EO-${Math.floor(1000 + Math.random() * 9000)}`;
     const newReservation: ReservationRecord = {
-      id: `res_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
+      id: req.body.id || `res_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       bookingRef,
       fullName: String(fullName).trim(),
       phone: String(phone).trim(),
+      email: email ? String(email).trim() : undefined,
       date: date || "Today",
       time: time || "17:00 (Sunset Golden Hour)",
       guests: Number(guests) || 2,
       seatingZone: seatingZone || "Main Dining Hall",
       specialNotes: specialNotes ? String(specialNotes).trim() : "",
-      status: "confirmed",
-      createdAt: new Date().toISOString(),
-      source: "Website Direct (Online Booking)",
+      status: req.body.status || "confirmed",
+      createdAt: req.body.createdAt || new Date().toISOString(),
+      source: req.body.source || "Website Direct (Online Booking)",
     };
 
     const currentReservations = readReservations();
-    currentReservations.unshift(newReservation);
+    // Check if duplicate id already exists from client-side firestore
+    const existingIdx = currentReservations.findIndex(r => r.id === newReservation.id || r.bookingRef === newReservation.bookingRef);
+    if (existingIdx >= 0) {
+      currentReservations[existingIdx] = newReservation;
+    } else {
+      currentReservations.unshift(newReservation);
+    }
     saveReservations(currentReservations);
 
     console.log(`[BOOKING CREATED] ${newReservation.bookingRef} - ${newReservation.fullName} (${newReservation.guests} guests) for ${newReservation.date} ${newReservation.time}`);
 
+    // Asynchronously dispatch email notification with all details
+    const emailResult = await dispatchReservationNotification(newReservation, notificationEmail);
+
     res.status(201).json({
       success: true,
-      message: "Reservation confirmed successfully.",
+      message: "Reservation confirmed successfully and notification dispatched.",
       reservation: newReservation,
+      emailDispatch: emailResult,
+    });
+  });
+
+  // POST explicit email notification trigger for client-side Firestore creations
+  app.post("/api/notifications/reservation-email", async (req, res) => {
+    const { reservation, notificationEmail, brandName } = req.body;
+    if (!reservation || !reservation.fullName || !reservation.phone) {
+      return res.status(400).json({ success: false, error: "Valid reservation object required." });
+    }
+
+    const emailResult = await dispatchReservationNotification(reservation, notificationEmail, brandName);
+    res.json({
+      success: emailResult.success,
+      recipient: emailResult.recipient,
+      messageId: emailResult.messageId,
+      error: emailResult.error,
+    });
+  });
+
+  // POST send a test notification email to verify deliverability
+  app.post("/api/notifications/test-email", async (req, res) => {
+    const { targetEmail, brandName } = req.body;
+    const recipient = targetEmail || DEFAULT_NOTIFICATION_EMAIL;
+
+    const sampleRes: ReservationRecord = {
+      id: `test_${Date.now()}`,
+      bookingRef: `EO-TEST-${Math.floor(100 + Math.random() * 900)}`,
+      fullName: "Atharva (Sample VIP Guest)",
+      phone: "+91 98765 00000",
+      email: "guest.test@example.com",
+      date: "Today",
+      time: "19:00 (Nocturne Jazz & Candlelight)",
+      guests: 4,
+      seatingZone: "Atrium Courtyard & Water Sanctuary",
+      specialNotes: "Test booking to verify automated email dispatch to owner.",
+      status: "confirmed",
+      createdAt: new Date().toISOString(),
+      source: "Owner Admin Verification Test",
+    };
+
+    const emailResult = await dispatchReservationNotification(sampleRes, recipient, brandName || "EMBER & OAK");
+    res.json({
+      success: emailResult.success,
+      recipient: emailResult.recipient,
+      messageId: emailResult.messageId,
+      error: emailResult.error,
+      preview: {
+        subject: `🛎️ New Reservation [${sampleRes.bookingRef}] - ${sampleRes.fullName}`,
+        sentTo: recipient,
+        sampleData: sampleRes,
+      }
     });
   });
 

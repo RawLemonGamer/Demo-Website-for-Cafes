@@ -24,6 +24,11 @@
           "description": "Customer contact mobile or phone number",
           "maxLength": 32
         },
+        "email": {
+          "type": "string",
+          "description": "Customer email address for confirmations and updates",
+          "maxLength": 128
+        },
         "date": {
           "type": "string",
           "description": "Reservation date or human phrase like Today / Tomorrow",

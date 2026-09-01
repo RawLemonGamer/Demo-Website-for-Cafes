@@ -31,6 +31,7 @@ export const defaultCafeConfig: CafeConfig = {
     },
     phone: "+91 98765 43210",
     email: "hello@emberandoak.in",
+    notificationEmail: "silatharva@gmail.com",
     instagramHandle: "@emberandoak",
     instagramUrl: "https://instagram.com",
     googleMapsUrl: "https://maps.google.com/?q=Panipat+Haryana",

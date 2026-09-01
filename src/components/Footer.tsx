@@ -1,13 +1,12 @@
-import { ArrowUp, Instagram, Mail, Phone, MapPin, Compass, Lock } from 'lucide-react';
+import { ArrowUp, Instagram, Mail, Phone, MapPin, Compass } from 'lucide-react';
 import { CafeConfig } from '../types';
 
 interface FooterProps {
   config: CafeConfig;
   onOpenReservation: () => void;
-  onOpenAdmin?: () => void;
 }
 
-export default function Footer({ config, onOpenReservation, onOpenAdmin }: FooterProps) {
+export default function Footer({ config, onOpenReservation }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -145,19 +144,6 @@ export default function Footer({ config, onOpenReservation, onOpenAdmin }: Foote
             </a>
             <span className="text-white/20">·</span>
             <span>DIRECT TRADE SPECIALTY ROAST</span>
-            {onOpenAdmin && (
-              <>
-                <span className="text-white/20">·</span>
-                <button
-                  onClick={onOpenAdmin}
-                  className="text-white/40 hover:text-[#8B5E3C] font-mono text-[10px] tracking-widest uppercase transition-colors flex items-center space-x-1 group"
-                  title="Owner & Staff Secure Management Console"
-                >
-                  <Lock className="w-2.5 h-2.5 text-white/30 group-hover:text-[#8B5E3C] transition-colors" />
-                  <span>OWNER PORTAL</span>
-                </button>
-              </>
-            )}
           </div>
         </div>
 

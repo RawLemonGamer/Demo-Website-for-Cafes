@@ -1,6 +1,6 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sliders, X, Sparkles, Check, RefreshCw, Layers, FileCode, ShieldCheck, Lock, EyeOff } from 'lucide-react';
+import { Sliders, X, Sparkles, Check, RefreshCw, Layers, FileCode, Lock, EyeOff } from 'lucide-react';
 import { CafeConfig, PitchPreset } from '../types';
 import { pitchPresets } from '../config/cafe';
 
@@ -8,7 +8,6 @@ interface PitchCustomizerDrawerProps {
   currentConfig: CafeConfig;
   onUpdateConfig: (newConfig: CafeConfig) => void;
   onResetConfig: () => void;
-  onOpenAdmin?: () => void;
   isOwnerUnlocked: boolean;
   onUnlockOwner: () => void;
   onLockOwner: () => void;
@@ -18,7 +17,6 @@ export default function PitchCustomizerDrawer({
   currentConfig,
   onUpdateConfig,
   onResetConfig,
-  onOpenAdmin,
   isOwnerUnlocked,
   onUnlockOwner,
   onLockOwner,
@@ -323,6 +321,22 @@ export default function PitchCustomizerDrawer({
                           className="w-full bg-[#121212] border border-white/10 rounded-lg px-3 py-2 text-xs text-[#F5F2ED] focus:border-[#8B5E3C] focus:outline-none"
                         />
                       </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-semibold text-[#8B5E3C] tracking-wider uppercase">
+                          Booking Notification Email (Owner Alerts)
+                        </label>
+                        <input
+                          type="email"
+                          value={currentConfig.contact.notificationEmail || currentConfig.contact.email || 'silatharva@gmail.com'}
+                          onChange={(e) => handleFieldChange('contact.notificationEmail', e.target.value)}
+                          className="w-full bg-[#121212] border border-white/10 rounded-lg px-3 py-2 text-xs text-[#F5F2ED] focus:border-[#8B5E3C] focus:outline-none"
+                          placeholder="silatharva@gmail.com"
+                        />
+                        <p className="text-[10px] text-[#706B66]">
+                          All online seat reservations get automatically dispatched to this inbox.
+                        </p>
+                      </div>
                     </div>
                   )}
 
@@ -357,19 +371,6 @@ export default function PitchCustomizerDrawer({
                       <RefreshCw className="w-3 h-3" />
                       <span>Reset</span>
                     </button>
-
-                    {onOpenAdmin && (
-                      <button
-                        onClick={() => {
-                          setIsOpen(false);
-                          onOpenAdmin();
-                        }}
-                        className="flex items-center space-x-1 text-[10px] text-[#8B5E3C] hover:text-[#F5F2ED] font-semibold tracking-wider uppercase transition-colors"
-                      >
-                        <ShieldCheck className="w-3 h-3" />
-                        <span>Admin</span>
-                      </button>
-                    )}
                   </div>
 
                   <div className="flex items-center space-x-2">

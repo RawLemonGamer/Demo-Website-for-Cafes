@@ -44,17 +44,20 @@ function saveLocalReservations(list: Reservation[]) {
 }
 
 // ----------------------------------------------------------------------------
-// Create Reservation (Writes to Firebase Firestore & Local Cache)
+// Create Reservation (Writes to Firebase Firestore, Local Cache & Emails Owner)
 // ----------------------------------------------------------------------------
 export async function createReservation(data: {
   fullName: string;
   phone: string;
+  email?: string;
   date: string;
   time: string;
   guests: number;
   seatingZone: string;
   specialNotes?: string;
-}): Promise<{ success: boolean; reservation: Reservation; error?: string }> {
+  notificationEmail?: string;
+  brandName?: string;
+}): Promise<{ success: boolean; reservation: Reservation; emailSent?: boolean; error?: string }> {
   const localId = `res_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
   const bookingRef = `EO-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -63,6 +66,7 @@ export async function createReservation(data: {
     bookingRef,
     fullName: data.fullName.trim(),
     phone: data.phone.trim(),
+    email: data.email?.trim() || undefined,
     date: data.date,
     time: data.time,
     guests: Number(data.guests) || 2,
@@ -70,32 +74,45 @@ export async function createReservation(data: {
     specialNotes: data.specialNotes?.trim() || '',
     status: 'confirmed',
     createdAt: new Date().toISOString(),
+    source: 'Website Direct (Online Booking)',
   };
 
   // Immediate optimistic local cache
   const currentLocal = getLocalReservations();
   saveLocalReservations([newReservation, ...currentLocal]);
 
-  // Write directly to Firebase Firestore
+  // 1. Write directly to Firebase Firestore
   try {
     const resDocRef = doc(db, RESERVATIONS_COLLECTION, localId);
     await setDoc(resDocRef, newReservation);
     console.log(`[FIREBASE] Reservation saved to Firestore: ${newReservation.bookingRef}`);
   } catch (firebaseErr) {
     console.warn('Firestore write failed, falling back to local/server proxy:', firebaseErr);
-    try {
-      // Also notify server backend
-      await fetch('/api/reservations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newReservation),
-      });
-    } catch (_) {}
+  }
+
+  // 2. Dispatch automated email notification to the owner / notificationEmail
+  let emailSuccess = false;
+  try {
+    const emailRes = await fetch('/api/notifications/reservation-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        reservation: newReservation,
+        notificationEmail: data.notificationEmail || 'silatharva@gmail.com',
+        brandName: data.brandName || 'EMBER & OAK',
+      }),
+    });
+    const emailJson = await emailRes.json();
+    emailSuccess = !!emailJson.success;
+    console.log(`[EMAIL DISPATCH] Server notification response:`, emailJson);
+  } catch (err) {
+    console.warn('Could not reach email notification service:', err);
   }
 
   return {
     success: true,
     reservation: newReservation,
+    emailSent: emailSuccess,
   };
 }
 
@@ -340,5 +357,29 @@ export async function resetBackendConfig(): Promise<boolean> {
   } catch (err) {
     console.error('Failed to reset config:', err);
     return true;
+  }
+}
+
+// ----------------------------------------------------------------------------
+// Test Email Notification Dispatch
+// ----------------------------------------------------------------------------
+export async function sendTestNotificationEmail(targetEmail?: string, brandName?: string): Promise<{
+  success: boolean;
+  recipient?: string;
+  messageId?: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch('/api/notifications/test-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ targetEmail, brandName }),
+    });
+    return await res.json();
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || 'Network error attempting to send test email',
+    };
   }
 }

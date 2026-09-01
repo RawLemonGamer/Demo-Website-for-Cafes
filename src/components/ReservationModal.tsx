@@ -20,8 +20,10 @@ export default function ReservationModal({ isOpen, onClose, config, onBookingSuc
   const [seatingZone, setSeatingZone] = useState('Sunlit Solarium');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
   const [specialNotes, setSpecialNotes] = useState('');
   const [bookingRef, setBookingRef] = useState('');
+  const [emailDispatched, setEmailDispatched] = useState(false);
 
   const timeOptions = [
     '08:30 — Morning Silence',
@@ -46,15 +48,19 @@ export default function ReservationModal({ isOpen, onClose, config, onBookingSuc
       const res = await createReservation({
         fullName,
         phone,
+        email: guestEmail,
         date,
         time,
         guests,
         seatingZone,
         specialNotes,
+        notificationEmail: config.contact.notificationEmail || config.contact.email || 'silatharva@gmail.com',
+        brandName: config.brand.name,
       });
 
       if (res.success && res.reservation) {
         setBookingRef(res.reservation.bookingRef);
+        setEmailDispatched(!!res.emailSent);
       } else {
         setBookingRef(`EO-${Math.floor(1000 + Math.random() * 9000)}`);
       }
@@ -257,13 +263,22 @@ export default function ReservationModal({ isOpen, onClose, config, onBookingSuc
                     </div>
                   </div>
 
-                  <input
-                    type="text"
-                    placeholder="Special requests or dietary preferences (optional)"
-                    value={specialNotes}
-                    onChange={(e) => setSpecialNotes(e.target.value)}
-                    className="w-full bg-[#222222] border border-white/10 rounded-lg px-4 py-3 text-xs text-[#F5F2ED] placeholder-[#706B66] focus:outline-none focus:border-[#8B5E3C]"
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="email"
+                      placeholder="Email Address (optional, for confirmation)"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      className="w-full bg-[#222222] border border-white/10 rounded-lg px-4 py-3 text-xs text-[#F5F2ED] placeholder-[#706B66] focus:outline-none focus:border-[#8B5E3C]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Special requests / dietary needs (optional)"
+                      value={specialNotes}
+                      onChange={(e) => setSpecialNotes(e.target.value)}
+                      className="w-full bg-[#222222] border border-white/10 rounded-lg px-4 py-3 text-xs text-[#F5F2ED] placeholder-[#706B66] focus:outline-none focus:border-[#8B5E3C]"
+                    />
+                  </div>
                 </div>
 
                 {/* Submit Button */}

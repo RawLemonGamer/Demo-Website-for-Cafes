@@ -67,6 +67,7 @@ export interface CafeConfig {
     };
     phone: string;
     email: string;
+    notificationEmail?: string;
     instagramHandle: string;
     instagramUrl: string;
     googleMapsUrl: string;
@@ -122,6 +123,7 @@ export interface Reservation {
   bookingRef: string;
   fullName: string;
   phone: string;
+  email?: string;
   date: string;
   time: string;
   guests: number;
