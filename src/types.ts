@@ -1,0 +1,116 @@
+export interface MenuItem {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  formattedPrice: string;
+  category: 'coffee' | 'breakfast' | 'bakes' | 'desserts';
+  badge?: string;
+  originNotes?: string;
+  image: string;
+  isSignature?: boolean;
+}
+
+export interface AtmosphereMoment {
+  time: string;
+  period: string;
+  title: string;
+  tagline: string;
+  description: string;
+  ambientLight: string;
+  image: string;
+  badge: string;
+}
+
+export interface GalleryPhoto {
+  id: string;
+  title: string;
+  category: string;
+  aspect: 'landscape-large' | 'portrait-tall' | 'square' | 'wide' | 'portrait-regular';
+  src: string;
+  caption: string;
+  locationNote?: string;
+}
+
+export interface SocialPost {
+  id: string;
+  image: string;
+  likes: string;
+  caption: string;
+  date: string;
+}
+
+export interface StoryStat {
+  value: string;
+  label: string;
+  sublabel: string;
+}
+
+export interface CafeConfig {
+  brand: {
+    name: string;
+    tagline: string;
+    subTagline: string;
+    shortBio: string;
+    establishedYear: string;
+    currencySymbol: string;
+  };
+  contact: {
+    address: {
+      line1: string;
+      line2: string;
+      city: string;
+      state: string;
+      country: string;
+      pincode: string;
+      coordinates: string;
+    };
+    phone: string;
+    email: string;
+    instagramHandle: string;
+    instagramUrl: string;
+    googleMapsUrl: string;
+    hours: {
+      days: string;
+      time: string;
+      kitchenClose: string;
+    };
+  };
+  featuredDish: {
+    label: string;
+    name: string;
+    price: number;
+    formattedPrice: string;
+    description: string;
+    origin: string;
+    pairing: string;
+    image: string;
+  };
+  imagery: {
+    hero: string;
+    heroMobile: string;
+    brandIntroLarge: string;
+    brandIntroSmall: string;
+    signatureExperience: string;
+    storyMain: string;
+    storySecondary: string;
+    finalCta: string;
+    mapAtmosphere: string;
+  };
+  storyStats: StoryStat[];
+  atmosphereMoments: AtmosphereMoment[];
+  menuCategories: { id: MenuItem['category']; label: string; countNote: string }[];
+  menuItems: MenuItem[];
+  gallery: GalleryPhoto[];
+  socialPosts: SocialPost[];
+}
+
+export interface PitchPreset {
+  id: string;
+  title: string;
+  city: string;
+  tagline: string;
+  heroImage: string;
+  accentColor: string;
+  config: Partial<CafeConfig>;
+}
