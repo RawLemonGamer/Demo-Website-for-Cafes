@@ -1,12 +1,13 @@
-import { ArrowUp, Instagram, Mail, Phone, MapPin, Compass } from 'lucide-react';
+import { ArrowUp, Instagram, Mail, Phone, MapPin, Compass, Lock } from 'lucide-react';
 import { CafeConfig } from '../types';
 
 interface FooterProps {
   config: CafeConfig;
   onOpenReservation: () => void;
+  onOpenAdmin?: () => void;
 }
 
-export default function Footer({ config, onOpenReservation }: FooterProps) {
+export default function Footer({ config, onOpenReservation, onOpenAdmin }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -82,9 +83,9 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
             <div className="pt-2">
               <button
                 onClick={onOpenReservation}
-                className="text-xs font-semibold text-[#8B5E3C] hover:text-[#F5F2ED] tracking-widest uppercase"
+                className="text-xs font-semibold text-[#8B5E3C] hover:text-[#F5F2ED] tracking-widest uppercase transition-colors"
               >
-                RESERVE A TABLE →
+                BOOK A SEAT →
               </button>
             </div>
           </div>
@@ -133,7 +134,7 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
             © {new Date().getFullYear()} {config.brand.name}. Crafted with slow intention in {config.contact.address.city}, India.
           </div>
 
-          <div className="flex items-center space-x-6 text-[11px] tracking-widest uppercase">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] tracking-widest uppercase">
             <a
               href={config.contact.instagramUrl}
               target="_blank"
@@ -144,6 +145,19 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
             </a>
             <span className="text-white/20">·</span>
             <span>DIRECT TRADE SPECIALTY ROAST</span>
+            {onOpenAdmin && (
+              <>
+                <span className="text-white/20">·</span>
+                <button
+                  onClick={onOpenAdmin}
+                  className="text-white/40 hover:text-[#8B5E3C] font-mono text-[10px] tracking-widest uppercase transition-colors flex items-center space-x-1 group"
+                  title="Owner & Staff Secure Management Console"
+                >
+                  <Lock className="w-2.5 h-2.5 text-white/30 group-hover:text-[#8B5E3C] transition-colors" />
+                  <span>OWNER PORTAL</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 

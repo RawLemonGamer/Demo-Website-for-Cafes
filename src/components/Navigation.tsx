@@ -140,7 +140,7 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
               data-cursor="button"
               className="hidden sm:inline-flex items-center justify-center space-x-2 text-[11px] font-sans-clean font-semibold tracking-[0.25em] text-[#0C0C0C] bg-[#8B5E3C] hover:bg-[#A6734B] transition-all duration-300 px-5 py-2.5 rounded-full shadow-[0_4px_16px_rgba(139,94,60,0.3)] hover:shadow-[0_6px_24px_rgba(139,94,60,0.5)] active:scale-95"
             >
-              <span>RESERVE A TABLE</span>
+              <span>BOOK A SEAT</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
 
@@ -206,9 +206,9 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
                   setIsMobileMenuOpen(false);
                   onOpenReservation();
                 }}
-                className="w-full py-4 text-center bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.25em] text-xs rounded-full shadow-lg"
+                className="w-full py-4 text-center bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.25em] text-xs rounded-full shadow-lg active:scale-95"
               >
-                RESERVE A TABLE
+                BOOK A SEAT
               </button>
 
               <div className="grid grid-cols-2 gap-4 text-xs text-[#A39F99] font-sans-clean">

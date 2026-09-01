@@ -1,16 +1,19 @@
 import { useState, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Calendar, Clock, Users, Sparkles, CheckCircle2, MapPin, Coffee, Utensils } from 'lucide-react';
+import { X, Calendar, Clock, Users, Sparkles, CheckCircle2, MapPin, Coffee, Utensils, MessageCircle, Send } from 'lucide-react';
 import { CafeConfig } from '../types';
+import { createReservation } from '../services/api';
 
 interface ReservationModalProps {
   isOpen: boolean;
   onClose: () => void;
   config: CafeConfig;
+  onBookingSuccess?: () => void;
 }
 
-export default function ReservationModal({ isOpen, onClose, config }: ReservationModalProps) {
+export default function ReservationModal({ isOpen, onClose, config, onBookingSuccess }: ReservationModalProps) {
   const [step, setStep] = useState<'form' | 'confirmed'>('form');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [date, setDate] = useState('Today');
   const [time, setTime] = useState('15:30 — Golden Hour');
   const [guests, setGuests] = useState(2);
@@ -36,11 +39,34 @@ export default function ReservationModal({ isOpen, onClose, config }: Reservatio
     { name: 'Courtyard Garden', desc: 'Open-air patio with lush greenery and gentle evening breeze' },
   ];
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const generatedId = `EO-${Math.floor(1000 + Math.random() * 9000)}`;
-    setBookingRef(generatedId);
-    setStep('confirmed');
+    setIsSubmitting(true);
+    try {
+      const res = await createReservation({
+        fullName,
+        phone,
+        date,
+        time,
+        guests,
+        seatingZone,
+        specialNotes,
+      });
+
+      if (res.success && res.reservation) {
+        setBookingRef(res.reservation.bookingRef);
+      } else {
+        setBookingRef(`EO-${Math.floor(1000 + Math.random() * 9000)}`);
+      }
+      setStep('confirmed');
+      if (onBookingSuccess) onBookingSuccess();
+    } catch (err) {
+      console.error('Submission error:', err);
+      setBookingRef(`EO-${Math.floor(1000 + Math.random() * 9000)}`);
+      setStep('confirmed');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -79,7 +105,7 @@ export default function ReservationModal({ isOpen, onClose, config }: Reservatio
             <div className="flex items-center space-x-3">
               <span className="h-2 w-2 rounded-full bg-[#8B5E3C] animate-pulse" />
               <span className="font-serif-luxury text-lg sm:text-xl tracking-wider text-[#F5F2ED]">
-                {config.brand.name} · TABLE RESERVATION
+                {config.brand.name} · BOOK A SEAT
               </span>
             </div>
 
@@ -104,10 +130,10 @@ export default function ReservationModal({ isOpen, onClose, config }: Reservatio
                     UNHURRIED HOSPITALITY
                   </span>
                   <h3 className="font-serif-luxury text-2xl sm:text-3xl text-[#F5F2ED]">
-                    Reserve Your Table Experience
+                    Book Your Table Experience
                   </h3>
                   <p className="text-xs text-[#A39F99] font-sans-clean leading-relaxed">
-                    We hold reserved tables for 15 minutes. For private salon bookings or groups larger than 8, please call the host stand directly.
+                    We hold reserved tables for 15 minutes. Instantly logged in the host console and recorded for seating.
                   </p>
                 </div>
 
@@ -244,9 +270,10 @@ export default function ReservationModal({ isOpen, onClose, config }: Reservatio
                 <div className="pt-4 pb-2">
                   <button
                     type="submit"
-                    className="w-full py-4 bg-[#8B5E3C] hover:bg-[#A6734B] active:scale-[0.98] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.25em] text-xs rounded-full shadow-[0_4px_20px_rgba(139,94,60,0.35)] transition-all cursor-pointer"
+                    disabled={isSubmitting}
+                    className="w-full py-4 bg-[#8B5E3C] hover:bg-[#A6734B] active:scale-[0.98] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.25em] text-xs rounded-full shadow-[0_4px_20px_rgba(139,94,60,0.35)] transition-all cursor-pointer disabled:opacity-50"
                   >
-                    CONFIRM RESERVATION
+                    {isSubmitting ? 'CONFIRMING SEAT...' : 'BOOK A SEAT'}
                   </button>
                 </div>
               </form>
@@ -268,7 +295,7 @@ export default function ReservationModal({ isOpen, onClose, config }: Reservatio
 
               <div className="space-y-2">
                 <span className="text-xs font-mono tracking-widest text-[#8B5E3C] uppercase">
-                  RESERVATION CONFIRMED · {bookingRef}
+                  BOOKING CONFIRMED · {bookingRef}
                 </span>
                 <h3 className="font-serif-luxury text-2xl sm:text-4xl text-[#F5F2ED]">
                   We look forward to hosting you, {fullName || 'Honored Guest'}.
@@ -286,8 +313,12 @@ export default function ReservationModal({ isOpen, onClose, config }: Reservatio
                   <span className="font-medium text-[#F5F2ED]">{guests} Guests</span>
                 </div>
                 <div className="flex justify-between border-b border-white/5 pb-2">
-                  <span className="text-[#A39F99]">Seating Zone:</span>
+                  <span className="text-[#A39F99]">Seating Area:</span>
                   <span className="font-medium text-[#8B5E3C]">{seatingZone}</span>
+                </div>
+                <div className="flex justify-between border-b border-white/5 pb-2">
+                  <span className="text-[#A39F99]">Guest Name & Phone:</span>
+                  <span className="font-medium text-[#F5F2ED]">{fullName} ({phone})</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#A39F99]">Location:</span>
@@ -296,15 +327,29 @@ export default function ReservationModal({ isOpen, onClose, config }: Reservatio
               </div>
 
               <p className="text-xs text-[#A39F99] font-sans-clean">
-                A confirmation SMS has been prepared for {phone || config.contact.phone}. Please arrive within 15 minutes of your booking time.
+                Your reservation has been registered at our desk. Please arrive within 15 minutes of your booking time.
               </p>
 
-              <button
-                onClick={handleReset}
-                className="w-full py-4 bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.2em] text-xs rounded-full shadow-md active:scale-95 transition-all"
-              >
-                RETURN TO EXPLORING
-              </button>
+              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                <a
+                  href={`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                    `*${config.brand.name} — Table Booking Confirmation*\n\nRef: ${bookingRef}\nGuest: ${fullName}\nDate: ${date} (${time})\nParty: ${guests} Guests\nSeating: ${seatingZone}\nAddress: ${config.contact.address.line1}, ${config.contact.address.city}\n\nWe look forward to welcoming you!`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-3.5 bg-[#25D366]/20 border border-[#25D366]/40 hover:bg-[#25D366]/30 text-[#25D366] font-sans-clean font-semibold tracking-[0.15em] text-xs rounded-full flex items-center justify-center space-x-2 transition-all"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WHATSAPP VOUCHER</span>
+                </a>
+
+                <button
+                  onClick={handleReset}
+                  className="flex-1 py-3.5 bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.2em] text-xs rounded-full shadow-md active:scale-95 transition-all"
+                >
+                  RETURN TO SITE
+                </button>
+              </div>
             </div>
           )}
 

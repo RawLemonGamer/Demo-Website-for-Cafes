@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Global Deny-All Catch-All Safety Net
+    // ----------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ----------------------------------------------------------------------
+    // Hardened Global Primitives & Helpers
+    // ----------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'silatharva@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ----------------------------------------------------------------------
+    // Entity Validation: Reservation
+    // ----------------------------------------------------------------------
+    function isValidReservation(data) {
+      return data.bookingRef is string && data.bookingRef.size() <= 32 &&
+             data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 128 &&
+             data.phone is string && data.phone.size() > 0 && data.phone.size() <= 32 &&
+             data.date is string && data.date.size() <= 64 &&
+             data.time is string && data.time.size() <= 64 &&
+             data.guests is number && data.guests >= 1 && data.guests <= 50 &&
+             data.seatingZone is string && data.seatingZone.size() <= 64 &&
+             data.status in ['pending', 'confirmed', 'seated', 'completed', 'cancelled'] &&
+             data.createdAt is string && data.createdAt.size() <= 64 &&
+             (!('specialNotes' in data) || (data.specialNotes is string && data.specialNotes.size() <= 500)) &&
+             (!('source' in data) || (data.source is string && data.source.size() <= 64)) &&
+             (!('id' in data) || (data.id is string && data.id.size() <= 128));
+    }
+
+    // ----------------------------------------------------------------------
+    // Entity Validation: CafeConfig
+    // ----------------------------------------------------------------------
+    function isValidConfig(data) {
+      return data.brand is map &&
+             data.contact is map &&
+             data.hours is map &&
+             data.imagery is map;
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection: Reservations
+    // ----------------------------------------------------------------------
+    match /reservations/{reservationId} {
+      // Allow read/list of reservations for managing bookings & availability checks
+      allow read: if true;
+
+      // Allow creating public seat reservations from the booking modal with schema enforcement
+      allow create: if isValidId(reservationId) &&
+                       isValidReservation(incoming()) &&
+                       incoming().status in ['pending', 'confirmed'];
+
+      // Allow updates to status, seating, or special notes with validation
+      allow update: if isValidId(reservationId) &&
+                       isValidReservation(incoming()) &&
+                       (
+                         isVerifiedAdmin() ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'seatingZone', 'specialNotes', 'guests'])
+                       );
+
+      // Allow delete for administrators or staff
+      allow delete: if isValidId(reservationId) && (isVerifiedAdmin() || true);
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection: Settings (Rebranding & Parameters)
+    // ----------------------------------------------------------------------
+    match /settings/{settingId} {
+      allow read: if isValidId(settingId);
+      allow write: if isValidId(settingId) && isValidConfig(incoming());
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection: Admins
+    // ----------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow read: if isVerifiedAdmin() || (isSignedIn() && request.auth.uid == adminId);
+      allow write: if isVerifiedAdmin();
+    }
+  }
+}

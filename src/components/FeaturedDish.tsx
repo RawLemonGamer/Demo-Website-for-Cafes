@@ -117,7 +117,7 @@ export default function FeaturedDish({ config, onOpenReservation }: FeaturedDish
             data-cursor="button"
             className="group flex items-center space-x-3 bg-[#8B5E3C] hover:bg-[#A6734B] text-[#0C0C0C] px-8 py-4 rounded-full font-sans-clean font-semibold tracking-[0.25em] text-xs transition-all duration-300 shadow-[0_8px_30px_rgba(139,94,60,0.4)] hover:shadow-[0_10px_40px_rgba(139,94,60,0.6)] active:scale-95"
           >
-            <span>RESERVE A TABLE & TASTE</span>
+            <span>BOOK A SEAT & TASTE</span>
             <Utensils className="w-4 h-4" />
           </button>
         </motion.div>

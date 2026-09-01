@@ -114,3 +114,29 @@ export interface PitchPreset {
   accentColor: string;
   config: Partial<CafeConfig>;
 }
+
+export type ReservationStatus = 'pending' | 'confirmed' | 'seated' | 'completed' | 'cancelled';
+
+export interface Reservation {
+  id: string;
+  bookingRef: string;
+  fullName: string;
+  phone: string;
+  date: string;
+  time: string;
+  guests: number;
+  seatingZone: string;
+  specialNotes?: string;
+  status: ReservationStatus;
+  createdAt: string;
+  source?: string;
+}
+
+export interface AdminStats {
+  totalBookings: number;
+  todayBookings: number;
+  totalGuests: number;
+  confirmedBookings: number;
+  pendingBookings: number;
+}
+

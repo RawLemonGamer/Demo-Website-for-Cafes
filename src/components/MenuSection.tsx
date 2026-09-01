@@ -287,7 +287,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
                     }}
                     className="flex-1 py-3.5 bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.2em] text-xs rounded-full shadow-lg active:scale-95 transition-all text-center"
                   >
-                    RESERVE TO TASTE
+                    BOOK A SEAT TO TASTE
                   </button>
                   <button
                     onClick={() => setSelectedMobileItem(null)}

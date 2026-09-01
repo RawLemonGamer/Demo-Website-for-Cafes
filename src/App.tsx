@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Lenis from 'lenis';
 import { defaultCafeConfig } from './config/cafe';
 import { CafeConfig } from './types';
+import { fetchCustomConfig } from './services/api';
 
 // Components
 import Preloader from './components/Preloader';
@@ -22,11 +23,71 @@ import FinalCTA from './components/FinalCTA';
 import Footer from './components/Footer';
 import ReservationModal from './components/ReservationModal';
 import PitchCustomizerDrawer from './components/PitchCustomizerDrawer';
+import AdminPanel from './components/AdminPanel';
 
 export default function App() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isReservationOpen, setIsReservationOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [cafeConfig, setCafeConfig] = useState<CafeConfig>(defaultCafeConfig);
+  const [isOwnerUnlocked, setIsOwnerUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem('is_owner_authenticated') === 'true' || sessionStorage.getItem('ember_admin_auth') === 'true';
+    } catch (_) {
+      return false;
+    }
+  });
+
+  const unlockOwner = () => {
+    setIsOwnerUnlocked(true);
+    try {
+      sessionStorage.setItem('is_owner_authenticated', 'true');
+      sessionStorage.setItem('ember_admin_auth', 'true');
+    } catch (_) {}
+  };
+
+  const lockOwner = () => {
+    setIsOwnerUnlocked(false);
+    try {
+      sessionStorage.removeItem('is_owner_authenticated');
+      sessionStorage.removeItem('ember_admin_auth');
+    } catch (_) {}
+  };
+
+  // Hydrate custom configuration if saved on backend
+  useEffect(() => {
+    async function loadConfig() {
+      const custom = await fetchCustomConfig();
+      if (custom) {
+        setCafeConfig(custom);
+      }
+    }
+    loadConfig();
+  }, []);
+
+  // Admin and Owner access shortcuts (hash #admin or #owner or Ctrl+Shift+A or Ctrl+Shift+P)
+  useEffect(() => {
+    const handleHash = () => {
+      if (window.location.hash === '#admin' || window.location.hash === '#owner') {
+        setIsAdminOpen(true);
+      }
+    };
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        setIsAdminOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('hashchange', handleHash);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   // Initialize Lenis smooth scroll
   useEffect(() => {
@@ -136,6 +197,7 @@ export default function App() {
       <Footer
         config={cafeConfig}
         onOpenReservation={() => setIsReservationOpen(true)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
       />
 
       {/* Table Reservation Modal */}
@@ -145,11 +207,28 @@ export default function App() {
         config={cafeConfig}
       />
 
-      {/* Agency Sales Pitch & Live Brand Customizer */}
+      {/* Agency Sales Pitch & Live Brand Customizer (Locked to Owner) */}
       <PitchCustomizerDrawer
         currentConfig={cafeConfig}
         onUpdateConfig={(newConfig) => setCafeConfig(newConfig)}
         onResetConfig={() => setCafeConfig(defaultCafeConfig)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
+        isOwnerUnlocked={isOwnerUnlocked}
+        onUnlockOwner={unlockOwner}
+        onLockOwner={lockOwner}
+      />
+
+      {/* Full-Featured Admin Command & Handover Center */}
+      <AdminPanel
+        isOpen={isAdminOpen}
+        onClose={() => {
+          setIsAdminOpen(false);
+          if (window.location.hash === '#admin') {
+            history.replaceState(null, '', ' ');
+          }
+        }}
+        config={cafeConfig}
+        onConfigUpdate={(newConfig) => setCafeConfig(newConfig)}
       />
     </div>
   );

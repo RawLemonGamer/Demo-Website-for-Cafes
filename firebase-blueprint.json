@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A table or seat booking record made by a customer or admin for Ember & Oak",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the reservation document"
+        },
+        "bookingRef": {
+          "type": "string",
+          "description": "Human-readable short booking code, e.g. EO-8492",
+          "maxLength": 32
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Customer full name",
+          "maxLength": 128
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer contact mobile or phone number",
+          "maxLength": 32
+        },
+        "date": {
+          "type": "string",
+          "description": "Reservation date or human phrase like Today / Tomorrow",
+          "maxLength": 64
+        },
+        "time": {
+          "type": "string",
+          "description": "Reservation time slot or service ritual title",
+          "maxLength": 64
+        },
+        "guests": {
+          "type": "number",
+          "description": "Number of guests attending"
+        },
+        "seatingZone": {
+          "type": "string",
+          "description": "Selected architectural seating zone",
+          "maxLength": 64
+        },
+        "specialNotes": {
+          "type": "string",
+          "description": "Special dietary or occasion requests",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the booking",
+          "enum": ["pending", "confirmed", "seated", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp ISO string of creation"
+        },
+        "source": {
+          "type": "string",
+          "description": "Channel of origin for the reservation",
+          "maxLength": 64
+        }
+      },
+      "required": ["bookingRef", "fullName", "phone", "date", "time", "guests", "seatingZone", "status", "createdAt"]
+    },
+    "CafeConfigDoc": {
+      "title": "CafeConfigDoc",
+      "description": "Persistent café branding, timing, and operational configuration",
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "object",
+          "description": "Brand details including title, tagline, bio, and currency"
+        },
+        "contact": {
+          "type": "object",
+          "description": "Contact info including phone, email, and address"
+        },
+        "hours": {
+          "type": "object",
+          "description": "Operating hours for week and weekend"
+        },
+        "imagery": {
+          "type": "object",
+          "description": "Visual media links"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": ["brand", "contact", "hours", "imagery"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator document",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Email address of the administrator"
+        },
+        "role": {
+          "type": "string",
+          "description": "Role designation e.g. owner or manager",
+          "enum": ["owner", "manager", "staff"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Direct customer bookings and administrative seat reservations"
+    },
+    "/settings/{settingId}": {
+      "schema": "CafeConfigDoc",
+      "description": "Global custom café parameters and active rebranding"
+    },
+    "/admins/{adminId}": {
+      "schema": "AdminUser",
+      "description": "Registered administrator identities"
+    }
+  }
+}
