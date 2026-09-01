@@ -91,19 +91,19 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
         </div>
 
         {/* Title and Category Switcher */}
-        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 sm:gap-8 mb-12 sm:mb-16">
-          <div className="max-w-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-16">
+          <div>
             <span className="block text-xs font-sans-clean font-medium tracking-[0.4em] text-[#A39F99] uppercase mb-3">
               CURATED WITH SLOW REVERENCE
             </span>
-            <h2 className="font-serif-luxury text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light text-[#F5F2ED] tracking-tight leading-none">
+            <h2 className="font-serif-luxury text-3xl sm:text-5xl md:text-6xl font-light text-[#F5F2ED] tracking-tight leading-tight">
               MADE TO <span className="italic text-[#8B5E3C]">LINGER OVER.</span>
             </h2>
           </div>
 
-          {/* Category Tabs - Horizontally Scrollable & Full-Fit */}
-          <div className="w-full xl:w-auto overflow-x-auto no-scrollbar py-1 max-w-full">
-            <div className="flex items-center gap-1 sm:gap-2 p-1.5 rounded-full bg-[#181818] border border-white/10 w-max max-w-full">
+          {/* Category Tabs */}
+          <div className="w-full lg:w-auto overflow-x-auto no-scrollbar py-1">
+            <div className="inline-flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-full bg-[#181818] border border-white/10 shadow-lg">
               {config.menuCategories.map((category) => {
                 const isActive = activeCategory === category.id;
                 return (
@@ -111,7 +111,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
                     key={category.id}
                     onClick={() => setActiveCategory(category.id)}
                     data-cursor="button"
-                    className={`flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 md:px-5 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-sans-clean font-medium tracking-[0.12em] sm:tracking-[0.18em] transition-all duration-300 relative whitespace-nowrap active:scale-95 ${
+                    className={`flex items-center space-x-1.5 sm:space-x-2 px-3.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-sans-clean font-medium tracking-wider transition-all duration-300 relative whitespace-nowrap active:scale-95 ${
                       isActive
                         ? 'text-[#0C0C0C] font-semibold'
                         : 'text-[#A39F99] hover:text-[#F5F2ED]'
@@ -125,7 +125,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
                       />
                     )}
                     <span className="relative z-10">{getCategoryIcon(category.id)}</span>
-                    <span className="relative z-10">{category.label}</span>
+                    <span className="relative z-10 uppercase">{category.label}</span>
                   </button>
                 );
               })}
