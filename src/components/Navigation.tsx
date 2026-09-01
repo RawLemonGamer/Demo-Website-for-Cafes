@@ -56,8 +56,8 @@ export default function Navigation({ config, onOpenReservation }: NavigationProp
   const navLinks = [
     { name: 'RITUALS', href: '#rituals' },
     { name: 'MENU', href: '#menu' },
-    { name: 'ATMOSPHERE', href: '#atmosphere' },
     { name: 'STORY', href: '#story' },
+    { name: 'ATMOSPHERE', href: '#atmosphere' },
     { name: 'GALLERY', href: '#gallery' },
     { name: 'VISIT', href: '#visit' },
   ];

@@ -14,8 +14,8 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
   const navLinks = [
     { name: 'RITUALS', href: '#rituals' },
     { name: 'MENU', href: '#menu' },
-    { name: 'ATMOSPHERE', href: '#atmosphere' },
     { name: 'STORY', href: '#story' },
+    { name: 'ATMOSPHERE', href: '#atmosphere' },
     { name: 'GALLERY', href: '#gallery' },
     { name: 'LOCATION', href: '#visit' },
   ];

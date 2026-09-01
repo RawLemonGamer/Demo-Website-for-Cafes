@@ -47,34 +47,36 @@ export default function AtmosphereSection({ config }: AtmosphereSectionProps) {
             </h2>
           </div>
 
-          {/* Time Tabs */}
-          <div className="flex flex-wrap gap-2 p-1.5 rounded-full bg-[#181818] border border-white/10 self-start lg:self-auto">
-            {config.atmosphereMoments.map((moment, idx) => {
-              const isActive = activeIdx === idx;
-              return (
-                <button
-                  key={moment.time}
-                  onClick={() => setActiveIdx(idx)}
-                  data-cursor="button"
-                  className={`flex items-center space-x-3 px-5 py-3 rounded-full text-xs font-sans-clean font-medium tracking-[0.2em] transition-all duration-300 relative ${
-                    isActive
-                      ? 'text-[#0C0C0C] font-semibold'
-                      : 'text-[#A39F99] hover:text-[#F5F2ED]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeAtmosphereBg"
-                      className="absolute inset-0 rounded-full bg-[#8B5E3C] shadow-[0_2px_12px_rgba(139,94,60,0.4)]"
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10">{getMomentIcon(moment.period)}</span>
-                  <span className="relative z-10 font-mono text-[11px]">{moment.time}</span>
-                  <span className="relative z-10">{moment.period}</span>
-                </button>
-              );
-            })}
+          {/* Time Tabs - Horizontally scrollable on mobile */}
+          <div className="w-full lg:w-auto overflow-x-auto no-scrollbar py-1">
+            <div className="flex items-center gap-2 p-1.5 rounded-full bg-[#181818] border border-white/10 w-max">
+              {config.atmosphereMoments.map((moment, idx) => {
+                const isActive = activeIdx === idx;
+                return (
+                  <button
+                    key={moment.time}
+                    onClick={() => setActiveIdx(idx)}
+                    data-cursor="button"
+                    className={`flex items-center space-x-2.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs font-sans-clean font-medium tracking-[0.15em] sm:tracking-[0.2em] transition-all duration-300 relative whitespace-nowrap active:scale-95 ${
+                      isActive
+                        ? 'text-[#0C0C0C] font-semibold'
+                        : 'text-[#A39F99] hover:text-[#F5F2ED]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeAtmosphereBg"
+                        className="absolute inset-0 rounded-full bg-[#8B5E3C] shadow-[0_2px_12px_rgba(139,94,60,0.4)]"
+                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{getMomentIcon(moment.period)}</span>
+                    <span className="relative z-10 font-mono text-[11px]">{moment.time}</span>
+                    <span className="relative z-10">{moment.period}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

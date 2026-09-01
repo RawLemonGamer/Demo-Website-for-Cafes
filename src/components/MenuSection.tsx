@@ -1,6 +1,6 @@
 import { useState, MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Flame, Coffee, Utensils } from 'lucide-react';
+import { Sparkles, Flame, Coffee, Utensils, X, ArrowUpRight } from 'lucide-react';
 import { CafeConfig, MenuItem } from '../types';
 
 interface MenuSectionProps {
@@ -11,6 +11,7 @@ interface MenuSectionProps {
 export default function MenuSection({ config, onOpenReservation }: MenuSectionProps) {
   const [activeCategory, setActiveCategory] = useState<MenuItem['category']>('coffee');
   const [hoveredItem, setHoveredItem] = useState<MenuItem | null>(null);
+  const [selectedMobileItem, setSelectedMobileItem] = useState<MenuItem | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const filteredItems = config.menuItems.filter(
@@ -38,7 +39,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
     <section
       id="menu"
       onMouseMove={handleMouseMove}
-      className="relative py-28 sm:py-36 px-6 sm:px-12 md:px-16 bg-[#0C0C0C] overflow-hidden"
+      className="relative py-24 sm:py-36 px-4 sm:px-12 md:px-16 bg-[#0C0C0C] overflow-hidden"
     >
       {/* Floating Hover Image Preview that follows the cursor on desktop */}
       <AnimatePresence>
@@ -77,7 +78,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
 
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-6 mb-16">
+        <div className="flex items-center justify-between border-b border-white/10 pb-6 mb-12 sm:mb-16">
           <div className="flex items-center space-x-3 text-xs font-sans-clean font-semibold tracking-[0.35em] text-[#8B5E3C] uppercase">
             <span>03</span>
             <span>·</span>
@@ -89,7 +90,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
         </div>
 
         {/* Title and Category Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 sm:mb-16">
           <div>
             <span className="block text-xs font-sans-clean font-medium tracking-[0.4em] text-[#A39F99] uppercase mb-3">
               CURATED WITH SLOW REVERENCE
@@ -99,38 +100,40 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
             </h2>
           </div>
 
-          {/* Category Tabs */}
-          <div className="flex flex-wrap gap-2 sm:gap-3 p-1.5 rounded-full bg-[#181818] border border-white/10 self-start lg:self-auto">
-            {config.menuCategories.map((category) => {
-              const isActive = activeCategory === category.id;
-              return (
-                <button
-                  key={category.id}
-                  onClick={() => setActiveCategory(category.id)}
-                  data-cursor="button"
-                  className={`flex items-center space-x-2 px-5 py-2.5 rounded-full text-xs font-sans-clean font-medium tracking-[0.2em] transition-all duration-300 relative ${
-                    isActive
-                      ? 'text-[#0C0C0C] font-semibold'
-                      : 'text-[#A39F99] hover:text-[#F5F2ED]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeCategoryBg"
-                      className="absolute inset-0 rounded-full bg-[#8B5E3C] shadow-[0_2px_12px_rgba(139,94,60,0.4)]"
-                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10">{getCategoryIcon(category.id)}</span>
-                  <span className="relative z-10">{category.label}</span>
-                </button>
-              );
-            })}
+          {/* Category Tabs - Mobile Horizontally Scrollable */}
+          <div className="w-full lg:w-auto overflow-x-auto no-scrollbar py-1">
+            <div className="flex items-center gap-2 p-1.5 rounded-full bg-[#181818] border border-white/10 w-max">
+              {config.menuCategories.map((category) => {
+                const isActive = activeCategory === category.id;
+                return (
+                  <button
+                    key={category.id}
+                    onClick={() => setActiveCategory(category.id)}
+                    data-cursor="button"
+                    className={`flex items-center space-x-2 px-4 sm:px-5 py-2.5 rounded-full text-xs font-sans-clean font-medium tracking-[0.15em] sm:tracking-[0.2em] transition-all duration-300 relative whitespace-nowrap active:scale-95 ${
+                      isActive
+                        ? 'text-[#0C0C0C] font-semibold'
+                        : 'text-[#A39F99] hover:text-[#F5F2ED]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeCategoryBg"
+                        className="absolute inset-0 rounded-full bg-[#8B5E3C] shadow-[0_2px_12px_rgba(139,94,60,0.4)]"
+                        transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{getCategoryIcon(category.id)}</span>
+                    <span className="relative z-10">{category.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* Menu Items List - High End Editorial Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 sm:gap-y-10">
           {filteredItems.map((item, idx) => (
             <motion.div
               key={item.id}
@@ -139,25 +142,26 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
               transition={{ duration: 0.4, delay: idx * 0.05 }}
               onMouseEnter={() => setHoveredItem(item)}
               onMouseLeave={() => setHoveredItem(null)}
+              onClick={() => setSelectedMobileItem(item)}
               data-cursor="taste"
               data-cursor-text={item.formattedPrice}
-              className="group relative flex flex-col justify-between py-3 border-b border-white/10 hover:border-[#8B5E3C]/60 transition-colors duration-300"
+              className="group relative flex flex-col justify-between py-3 border-b border-white/10 hover:border-[#8B5E3C]/60 transition-colors duration-300 cursor-pointer active:bg-white/[0.02] sm:active:bg-transparent rounded-lg sm:rounded-none px-2 sm:px-0"
             >
               {/* Item Top Row: Name, Dotted Line, Price */}
               <div className="flex items-baseline justify-between gap-4">
-                <div className="flex items-center space-x-3">
-                  <h3 className="font-serif-luxury text-2xl sm:text-3xl text-[#F5F2ED] group-hover:text-[#8B5E3C] transition-colors duration-300 tracking-wide">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <h3 className="font-serif-luxury text-xl sm:text-2xl md:text-3xl text-[#F5F2ED] group-hover:text-[#8B5E3C] transition-colors duration-300 tracking-wide">
                     {item.name}
                   </h3>
                   {item.badge && (
-                    <span className="text-[9px] font-sans-clean font-semibold tracking-[0.2em] uppercase px-2 py-0.5 rounded-full bg-[#8B5E3C]/15 text-[#8B5E3C] border border-[#8B5E3C]/30">
+                    <span className="text-[9px] font-sans-clean font-semibold tracking-[0.2em] uppercase px-2 py-0.5 rounded-full bg-[#8B5E3C]/15 text-[#8B5E3C] border border-[#8B5E3C]/30 shrink-0">
                       {item.badge}
                     </span>
                   )}
                 </div>
 
                 {/* Animated Price */}
-                <div className="font-serif-luxury text-xl sm:text-2xl text-[#8B5E3C] font-light tracking-wider whitespace-nowrap group-hover:scale-105 transition-transform duration-300">
+                <div className="font-serif-luxury text-lg sm:text-2xl text-[#8B5E3C] font-light tracking-wider whitespace-nowrap group-hover:scale-105 transition-transform duration-300 shrink-0">
                   {item.formattedPrice}
                 </div>
               </div>
@@ -167,11 +171,19 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
                 {item.description}
               </p>
 
-              {item.originNotes && (
-                <span className="mt-1 text-[10px] font-sans-clean tracking-widest text-[#7C7771] uppercase">
-                  {item.originNotes}
+              <div className="mt-2 flex items-center justify-between">
+                {item.originNotes ? (
+                  <span className="text-[10px] font-sans-clean tracking-widest text-[#7C7771] uppercase">
+                    {item.originNotes}
+                  </span>
+                ) : <span />}
+
+                {/* Mobile tap hint */}
+                <span className="text-[10px] font-sans-clean text-[#8B5E3C] tracking-wider uppercase inline-flex sm:hidden items-center space-x-1">
+                  <span>View Details</span>
+                  <ArrowUpRight className="w-2.5 h-2.5" />
                 </span>
-              )}
+              </div>
             </motion.div>
           ))}
         </div>
@@ -185,12 +197,110 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
           <button
             onClick={onOpenReservation}
             data-cursor="button"
-            className="inline-flex items-center space-x-3 bg-transparent border border-[#8B5E3C] hover:bg-[#8B5E3C] text-[#8B5E3C] hover:text-[#0C0C0C] px-8 py-3.5 rounded-full font-sans-clean font-semibold tracking-[0.25em] text-xs transition-all duration-300"
+            className="w-full sm:w-auto inline-flex items-center justify-center space-x-3 bg-transparent border border-[#8B5E3C] hover:bg-[#8B5E3C] text-[#8B5E3C] hover:text-[#0C0C0C] px-8 py-4 rounded-full font-sans-clean font-semibold tracking-[0.25em] text-xs transition-all duration-300 active:scale-95"
           >
             <span>JOIN US FOR COFFEE</span>
           </button>
         </div>
       </div>
+
+      {/* Mobile Dish Preview Modal / Interactive Drawer */}
+      <AnimatePresence>
+        {selectedMobileItem && (
+          <div 
+            className="fixed inset-0 z-[99998] flex items-end sm:items-center justify-center p-0 sm:p-6"
+            data-lenis-prevent="true"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedMobileItem(null)}
+              className="fixed inset-0 bg-[#0C0C0C]/85 backdrop-blur-md"
+            />
+
+            <motion.div
+              initial={{ y: '100%', opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: '100%', opacity: 0 }}
+              transition={{ type: 'spring', damping: 26, stiffness: 300 }}
+              data-lenis-prevent="true"
+              className="relative z-10 w-full sm:max-w-md bg-[#181818] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl max-h-[85vh] flex flex-col"
+            >
+              {/* Dish Photo */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0C0C0C]">
+                <img
+                  src={selectedMobileItem.image}
+                  alt={selectedMobileItem.name}
+                  className="w-full h-full object-cover filter brightness-[0.95]"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-transparent to-transparent" />
+                <button
+                  onClick={() => setSelectedMobileItem(null)}
+                  className="absolute top-4 right-4 p-2 rounded-full bg-[#0C0C0C]/80 backdrop-blur-md text-[#F5F2ED] hover:text-[#8B5E3C]"
+                  aria-label="Close Preview"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Content Details */}
+              <div className="p-6 space-y-4 overflow-y-auto">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    {selectedMobileItem.badge && (
+                      <span className="text-[10px] font-sans-clean font-semibold tracking-widest text-[#8B5E3C] uppercase block mb-1">
+                        {selectedMobileItem.badge}
+                      </span>
+                    )}
+                    <h3 className="font-serif-luxury text-2xl sm:text-3xl text-[#F5F2ED]">
+                      {selectedMobileItem.name}
+                    </h3>
+                  </div>
+
+                  <span className="font-serif-luxury text-2xl text-[#8B5E3C] font-light">
+                    {selectedMobileItem.formattedPrice}
+                  </span>
+                </div>
+
+                <p className="text-sm text-[#A39F99] font-sans-clean font-light leading-relaxed">
+                  {selectedMobileItem.description}
+                </p>
+
+                {selectedMobileItem.originNotes && (
+                  <div className="p-3.5 rounded-xl bg-[#222222] border border-white/5 space-y-1">
+                    <span className="text-[10px] font-sans-clean tracking-widest text-[#8B5E3C] uppercase block font-semibold">
+                      Origin & Craft Notes
+                    </span>
+                    <p className="text-xs text-[#F5F2ED]/90 font-sans-clean">
+                      {selectedMobileItem.originNotes}
+                    </p>
+                  </div>
+                )}
+
+                <div className="pt-2 flex gap-3">
+                  <button
+                    onClick={() => {
+                      setSelectedMobileItem(null);
+                      onOpenReservation();
+                    }}
+                    className="flex-1 py-3.5 bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.2em] text-xs rounded-full shadow-lg active:scale-95 transition-all text-center"
+                  >
+                    RESERVE TO TASTE
+                  </button>
+                  <button
+                    onClick={() => setSelectedMobileItem(null)}
+                    className="py-3.5 px-5 bg-[#222222] text-[#A39F99] hover:text-[#F5F2ED] font-sans-clean font-medium tracking-[0.2em] text-xs rounded-full border border-white/10"
+                  >
+                    BACK
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -85,10 +85,11 @@ export default function PitchCustomizerDrawer({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-6 right-6 z-[95] w-[92vw] max-w-md bg-[#181818] border border-[#8B5E3C]/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] text-[#F5F2ED] overflow-hidden"
+            data-lenis-prevent="true"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[95] w-[calc(100vw-2rem)] sm:w-[92vw] max-w-md max-h-[82vh] flex flex-col bg-[#181818] border border-[#8B5E3C]/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] text-[#F5F2ED] overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 bg-[#121212] border-b border-white/10">
+            <div className="shrink-0 flex items-center justify-between px-5 py-4 bg-[#121212] border-b border-white/10">
               <div className="flex items-center space-x-2">
                 <Sparkles className="w-4 h-4 text-[#8B5E3C]" />
                 <span className="font-serif-luxury text-lg text-[#F5F2ED]">
@@ -104,7 +105,7 @@ export default function PitchCustomizerDrawer({
             </div>
 
             {/* Tab navigation */}
-            <div className="flex border-b border-white/10 text-xs font-sans-clean">
+            <div className="shrink-0 flex border-b border-white/10 text-xs font-sans-clean">
               <button
                 onClick={() => setActiveTab('presets')}
                 className={`flex-1 py-2.5 font-medium tracking-wider uppercase transition-colors ${
@@ -138,7 +139,10 @@ export default function PitchCustomizerDrawer({
             </div>
 
             {/* Content Area */}
-            <div className="p-5 max-h-[60vh] overflow-y-auto space-y-4 no-scrollbar text-xs font-sans-clean">
+            <div 
+              data-lenis-prevent="true"
+              className="flex-1 p-5 overflow-y-auto overscroll-contain touch-pan-y space-y-4 text-xs font-sans-clean"
+            >
               {activeTab === 'presets' && (
                 <div className="space-y-3">
                   <p className="text-[11px] text-[#A39F99] leading-relaxed">

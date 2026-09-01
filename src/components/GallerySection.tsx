@@ -202,7 +202,8 @@ export default function GallerySection({ config }: GallerySectionProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[9999] bg-[#0C0C0C]/95 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-12 text-[#F5F2ED]"
+            data-lenis-prevent="true"
+            className="fixed inset-0 z-[9999] bg-[#0C0C0C]/95 backdrop-blur-2xl flex flex-col justify-between p-4 sm:p-12 text-[#F5F2ED]"
           >
             {/* Top Bar */}
             <div className="flex items-center justify-between z-10">
