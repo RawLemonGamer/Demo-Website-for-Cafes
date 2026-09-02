@@ -87,12 +87,13 @@ export interface CafeConfig {
     };
     phone: string;
     email: string;
-    whatsappNumber: string;
-    whatsappMessage: string;
-    swiggyUrl: string;
-    zomatoUrl: string;
+    bookingUrl: string;
+    whatsappNumber?: string;
+    whatsappBookingUrl?: string;
+    whatsappMessage?: string;
     orderingUrl?: string;
-    bookingUrl?: string;
+    uberEatsUrl?: string;
+    doorDashUrl?: string;
     instagramHandle: string;
     instagramUrl: string;
     googleMapsUrl: string;

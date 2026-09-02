@@ -242,7 +242,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
             className="w-full sm:w-auto inline-flex items-center justify-center space-x-3 bg-[#8B5E3C] hover:bg-[#A6734B] text-[#0C0C0C] px-8 py-4 rounded-full font-sans-clean font-bold tracking-[0.2em] text-xs transition-all duration-300 shadow-lg active:scale-95"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
-            <span>BOOK A SEAT ON WHATSAPP</span>
+            <span>BOOK A TABLE</span>
           </button>
         </div>
       </div>
@@ -318,7 +318,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
                     }}
                     className="flex-1 py-3 text-center bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-bold tracking-widest text-xs rounded-full"
                   >
-                    RESERVE A SEAT
+                    BOOK A TABLE
                   </button>
                 </div>
               </div>

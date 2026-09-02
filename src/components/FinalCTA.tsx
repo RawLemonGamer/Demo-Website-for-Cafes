@@ -67,7 +67,7 @@ export default function FinalCTA({ config, onOpenReservation }: FinalCTAProps) {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="mt-8 text-sm sm:text-base md:text-lg text-[#F5F2ED]/85 font-sans-clean font-light max-w-xl leading-relaxed"
         >
-          Step out of the rush. Let us pull a double shot of Ethiopian Yirgacheffe, slide a warm cardamom knot onto your plate, and give you the space to stay awhile.
+          Step out of the rush. Let us pull a double shot of our estate micro-lot, slide a warm cardamom knot onto your plate, and give you the space to stay awhile.
         </motion.p>
 
         {/* Interactive Big CTA */}
@@ -83,7 +83,7 @@ export default function FinalCTA({ config, onOpenReservation }: FinalCTAProps) {
             data-cursor="button"
             className="group flex items-center space-x-3 bg-[#8B5E3C] hover:bg-[#A6734B] text-[#0C0C0C] px-10 py-5 rounded-full font-sans-clean font-semibold tracking-[0.25em] text-xs transition-all duration-300 shadow-[0_8px_32px_rgba(139,94,60,0.4)] hover:shadow-[0_12px_48px_rgba(139,94,60,0.6)] active:scale-95"
           >
-            <span>BOOK A SEAT</span>
+            <span>BOOK A TABLE</span>
             <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
           </button>
 

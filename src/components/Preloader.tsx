@@ -7,7 +7,7 @@ interface PreloaderProps {
   location?: string;
 }
 
-export default function Preloader({ onComplete, brandName = "EMBER & OAK", location = "PANIPAT · HARYANA" }: PreloaderProps) {
+export default function Preloader({ onComplete, brandName = "EMBER & OAK", location = "SOHO · NEW YORK" }: PreloaderProps) {
   const [progress, setProgress] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
 

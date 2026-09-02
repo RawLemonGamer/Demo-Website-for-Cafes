@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Lenis from 'lenis';
 import { defaultCafeConfig } from './config/cafe';
 import { CafeConfig } from './types';
-import { redirectToWhatsAppBooking } from './lib/links';
+import { handleBookingAction } from './lib/links';
 
 // Components
 import Preloader from './components/Preloader';
@@ -27,8 +27,8 @@ export default function App() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [cafeConfig] = useState<CafeConfig>(defaultCafeConfig);
 
-  const handleBookSeat = () => {
-    redirectToWhatsAppBooking(cafeConfig);
+  const handleBookTable = () => {
+    handleBookingAction(cafeConfig);
   };
 
   // Initialize Lenis smooth scroll
@@ -80,7 +80,7 @@ export default function App() {
       {/* Floating Luxury Navigation */}
       <Navigation
         config={cafeConfig}
-        onOpenReservation={handleBookSeat}
+        onOpenReservation={handleBookTable}
       />
 
       {/* Main Website Flow */}
@@ -88,7 +88,7 @@ export default function App() {
         {/* 1. Hero Section */}
         <Hero
           config={cafeConfig}
-          onOpenReservation={handleBookSeat}
+          onOpenReservation={handleBookTable}
         />
 
         {/* 2. Brand Introduction & Philosophy */}
@@ -100,13 +100,13 @@ export default function App() {
         {/* 4. Editorial Menu with Cursor-Follow Previews */}
         <MenuSection
           config={cafeConfig}
-          onOpenReservation={handleBookSeat}
+          onOpenReservation={handleBookTable}
         />
 
         {/* 5. Featured Dish (Today's Obsession — Basque Cheesecake) */}
         <FeaturedDish
           config={cafeConfig}
-          onOpenReservation={handleBookSeat}
+          onOpenReservation={handleBookTable}
         />
 
         {/* 6. Brand Story & Craft Metrics */}
@@ -127,20 +127,20 @@ export default function App() {
         {/* 10. Visit & Custom Architectural Map */}
         <VisitSection
           config={cafeConfig}
-          onOpenReservation={handleBookSeat}
+          onOpenReservation={handleBookTable}
         />
 
         {/* 11. Final Cinematic Climax CTA */}
         <FinalCTA
           config={cafeConfig}
-          onOpenReservation={handleBookSeat}
+          onOpenReservation={handleBookTable}
         />
       </main>
 
       {/* 12. Minimal Luxury Footer */}
       <Footer
         config={cafeConfig}
-        onOpenReservation={handleBookSeat}
+        onOpenReservation={handleBookTable}
       />
     </div>
   );

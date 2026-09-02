@@ -17,7 +17,7 @@ export default function StorySection({ config }: StorySectionProps) {
             <span>ORIGIN & DEVOTION</span>
           </div>
           <span className="font-serif-luxury italic text-sm text-[#A39F99]">
-            Panipat, Haryana
+            {config.contact.address.line2 || 'SoHo'}, {config.contact.address.city}
           </span>
         </div>
 
@@ -42,7 +42,7 @@ export default function StorySection({ config }: StorySectionProps) {
             </p>
 
             <p className="text-sm sm:text-base text-[#A39F99] font-sans-clean font-light leading-relaxed">
-              Our coffee beans are never blended into uniformity. We work intimately with micro-lot growers in Chikmagalur and the high-altitude volcanic soils of southern Ethiopia. Each harvest arrives in small burlap bags, roasted on-site in small batches to preserve the delicate floral aromatics and bright citrus notes that mass roasting destroys.
+              Our coffee beans are never blended into uniformity. We work intimately with micro-lot producers in Huila, Colombia, and the high-altitude volcanic soils of Guji, Ethiopia. Each harvest arrives in small burlap bags, roasted on-site in small batches to preserve the delicate floral aromatics and bright citrus notes that mass roasting destroys.
             </p>
 
             <p className="text-sm sm:text-base text-[#A39F99] font-sans-clean font-light leading-relaxed">

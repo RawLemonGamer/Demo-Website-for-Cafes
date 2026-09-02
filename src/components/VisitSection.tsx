@@ -49,7 +49,7 @@ export default function VisitSection({ config, onOpenReservation }: VisitSection
               </h3>
               <p className="text-sm text-[#A39F99] font-sans-clean font-light leading-relaxed">
                 {config.contact.address.line2} <br />
-                {config.contact.address.city}, {config.contact.address.state} — {config.contact.address.pincode}, {config.contact.address.country}
+                {config.contact.address.city}, {config.contact.address.state} {config.contact.address.pincode}, {config.contact.address.country}
               </p>
               <div className="pt-1 text-xs font-mono text-[#8B5E3C]/90">
                 {config.contact.address.coordinates}
@@ -148,11 +148,11 @@ export default function VisitSection({ config, onOpenReservation }: VisitSection
             {/* Top Map Badges */}
             <div className="relative z-10 flex items-center justify-between">
               <div className="px-4 py-1.5 rounded-full bg-[#0C0C0C]/90 backdrop-blur-md border border-[#8B5E3C]/30 text-[#8B5E3C] text-[11px] font-mono tracking-widest uppercase">
-                SECTOR 11 · MODEL TOWN
+                {config.contact.address.line2 || 'SOHO · MANHATTAN'}
               </div>
 
               <span className="text-xs font-mono text-[#A39F99] bg-[#0C0C0C]/80 px-3 py-1 rounded">
-                ELEVATION 224M
+                ELEVATION 11M
               </span>
             </div>
 
@@ -170,7 +170,7 @@ export default function VisitSection({ config, onOpenReservation }: VisitSection
                   {config.brand.name}
                 </span>
                 <span className="block text-[10px] font-sans-clean font-semibold tracking-widest text-[#8B5E3C] uppercase">
-                  HEARTH & SOLEN ROASTERY
+                  HEARTH & SPECIALTY ROASTERY
                 </span>
               </div>
             </div>
@@ -178,7 +178,7 @@ export default function VisitSection({ config, onOpenReservation }: VisitSection
             {/* Bottom Map Interactive Prompt */}
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10 pt-4">
               <p className="text-xs text-[#A39F99] font-sans-clean">
-                5 minutes from Grand Trunk Road corridor. Valet and bicycle rack provided.
+                Located on Mercer Street between Prince St & Spring St in SoHo. Steps from Prince St subway (N, R, W).
               </p>
 
               <a

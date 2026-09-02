@@ -161,12 +161,12 @@ export default function Hero({ config, onOpenReservation }: HeroProps) {
                 className="text-[11px] font-sans-clean tracking-wider text-[#A39F99] hover:text-[#F5F2ED] uppercase flex items-center space-x-1.5 transition-colors"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-[#8B5E3C]" />
-                <span>Reserve a Table</span>
+                <span>Book a Table</span>
               </button>
               <span className="text-[#7C7771] text-xs">·</span>
               <div className="flex items-center gap-1.5">
                 <span className="text-[10px] font-sans-clean tracking-wider text-[#7C7771] uppercase">
-                  ORDER:
+                  ORDER ONLINE:
                 </span>
                 <DeliveryPartners config={config} variant="pills" />
               </div>

@@ -85,7 +85,7 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
                 onClick={onOpenReservation}
                 className="text-xs font-semibold text-[#8B5E3C] hover:text-[#F5F2ED] tracking-widest uppercase transition-colors"
               >
-                BOOK A SEAT →
+                BOOK A TABLE →
               </button>
             </div>
           </div>
@@ -97,7 +97,7 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
             </span>
             <div className="space-y-1.5 text-[#A39F99]">
               <p className="text-[#F5F2ED]">{config.contact.address.line1}</p>
-              <p>{config.contact.address.city}, {config.contact.address.state} — {config.contact.address.pincode}</p>
+              <p>{config.contact.address.city}, {config.contact.address.state} {config.contact.address.pincode}</p>
               <div className="pt-2">
                 <a
                   href={`tel:${config.contact.phone}`}
@@ -153,7 +153,7 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
         {/* Bottom Minimal Copyright & Watermark */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans-clean text-[#706B66]">
           <div>
-            © {new Date().getFullYear()} {config.brand.name}. Crafted with slow intention in {config.contact.address.city}, India.
+            © {new Date().getFullYear()} {config.brand.name}. Crafted with slow intention in {config.contact.address.city}, {config.contact.address.state}.
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] tracking-widest uppercase">
@@ -177,21 +177,21 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
             </a>
             <span className="text-white/20">·</span>
             <a
-              href={config.contact.swiggyUrl || 'https://www.swiggy.com'}
+              href={config.contact.uberEatsUrl || config.contact.orderingUrl || 'https://www.ubereats.com'}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#FC8019] transition-colors"
+              className="hover:text-[#10B981] transition-colors"
             >
-              SWIGGY
+              UBER EATS
             </a>
             <span className="text-white/20">·</span>
             <a
-              href={config.contact.zomatoUrl || 'https://www.zomato.com'}
+              href={config.contact.doorDashUrl || 'https://www.doordash.com'}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#E23744] transition-colors"
+              className="hover:text-[#FF5A36] transition-colors"
             >
-              ZOMATO
+              DOORDASH
             </a>
             <span className="text-white/20">·</span>
             <span>DIRECT TRADE SPECIALTY ROAST</span>
