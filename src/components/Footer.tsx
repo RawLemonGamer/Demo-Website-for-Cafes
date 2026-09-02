@@ -1,4 +1,4 @@
-import { ArrowUp, Instagram, Mail, Phone, MapPin, Compass } from 'lucide-react';
+import { ArrowUp, Instagram, Mail, Phone, MapPin, Compass, Download } from 'lucide-react';
 import { CafeConfig } from '../types';
 
 interface FooterProps {
@@ -12,11 +12,12 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
   };
 
   const navLinks = [
-    { name: 'RITUALS', href: '#rituals' },
+    { name: 'HOME', href: '#hero' },
+    { name: 'ABOUT', href: '#story' },
     { name: 'MENU', href: '#menu' },
-    { name: 'STORY', href: '#story' },
     { name: 'ATMOSPHERE', href: '#atmosphere' },
     { name: 'GALLERY', href: '#gallery' },
+    { name: 'REVIEWS', href: '#reviews' },
     { name: 'LOCATION', href: '#visit' },
   ];
 
@@ -92,13 +93,35 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
           {/* Col 3: Address & Contacts (3 cols) */}
           <div className="lg:col-span-3 space-y-4">
             <span className="text-[10px] font-semibold tracking-[0.3em] text-[#8B5E3C] uppercase block">
-              LOCATION
+              LOCATION & CONTACT
             </span>
-            <div className="space-y-1 text-[#A39F99]">
+            <div className="space-y-1.5 text-[#A39F99]">
               <p className="text-[#F5F2ED]">{config.contact.address.line1}</p>
               <p>{config.contact.address.city}, {config.contact.address.state} — {config.contact.address.pincode}</p>
-              <p className="pt-2">{config.contact.phone}</p>
-              <p>{config.contact.email}</p>
+              <div className="pt-2">
+                <a
+                  href={`tel:${config.contact.phone}`}
+                  className="block text-[#F5F2ED] hover:text-[#8B5E3C] transition-colors"
+                >
+                  {config.contact.phone}
+                </a>
+                <a
+                  href={`mailto:${config.contact.email}`}
+                  className="block text-[#A39F99] hover:text-[#8B5E3C] transition-colors"
+                >
+                  {config.contact.email}
+                </a>
+              </div>
+              <div className="pt-2">
+                <a
+                  href={config.contact.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center space-x-1 text-xs font-semibold text-[#8B5E3C] hover:text-[#D4AF37] tracking-wider uppercase transition-colors"
+                >
+                  <span>GET DIRECTIONS →</span>
+                </a>
+              </div>
             </div>
           </div>
 
@@ -134,6 +157,16 @@ export default function Footer({ config, onOpenReservation }: FooterProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] tracking-widest uppercase">
+            <a
+              href="/ember-and-oak-cafe-project.zip"
+              download="ember-and-oak-cafe-project.zip"
+              className="inline-flex items-center space-x-1.5 text-[#8B5E3C] hover:text-[#D4AF37] transition-colors font-semibold"
+              title="Download full project source code ZIP"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>DOWNLOAD PROJECT ZIP</span>
+            </a>
+            <span className="text-white/20">·</span>
             <a
               href={config.contact.instagramUrl}
               target="_blank"

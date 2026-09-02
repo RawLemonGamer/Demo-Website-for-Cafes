@@ -1,5 +1,6 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import { createServer as createViteServer } from "vite";
 
 async function startServer() {
@@ -9,6 +10,16 @@ async function startServer() {
   // Health check API route
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok", timestamp: new Date().toISOString() });
+  });
+
+  // Download project ZIP endpoint
+  app.get(["/api/download-zip", "/download-project-zip", "/download-zip"], (req, res) => {
+    const zipPath = path.join(process.cwd(), "public", "ember-and-oak-cafe-project.zip");
+    if (fs.existsSync(zipPath)) {
+      res.download(zipPath, "ember-and-oak-cafe-project.zip");
+    } else {
+      res.status(404).send("Project ZIP archive not found.");
+    }
   });
 
   // Vite middleware for development & static serving for production

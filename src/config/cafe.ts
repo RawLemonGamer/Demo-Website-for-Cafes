@@ -4,9 +4,18 @@ import { CafeConfig, PitchPreset } from '../types';
  * =========================================================================
  * EMBER & OAK — MASTER CAFE CONFIGURATION
  * =========================================================================
- * To customize this website for any new café client, you can edit this single
- * configuration file. All headlines, copy, menu items, prices, images,
- * contact details, and locations automatically propagate throughout the entire site.
+ * 
+ * CLIENT REBRANDING QUICK-START GUIDE (15–30 MINUTES):
+ * To personalize this entire website for a new international café or restaurant client:
+ * 
+ * 1. BRAND IDENTITY: Update `brand` below (name, tagline, subTagline, shortBio, whyVisit, currencySymbol).
+ * 2. CONTACT & LOCATION: Update `contact` (address, phone, email, googleMapsUrl, orderingUrl, bookingUrl).
+ * 3. SOCIAL PROOF: Update `reviews` (Google rating, count, customer quotes, and Google Maps reviews link).
+ * 4. MENU & PRICING: Update `menuCategories` and `menuItems` (categorized under coffee, breakfast, bakes, desserts, specials).
+ * 5. CINEMATIC IMAGERY: Replace image URLs in `imagery` and `gallery` with the client's high-resolution photography.
+ * 
+ * Every section, navigation item, CTA button, modal, footer element, and SEO tag
+ * automatically updates from this single source of truth!
  */
 
 export const defaultCafeConfig: CafeConfig = {
@@ -15,6 +24,7 @@ export const defaultCafeConfig: CafeConfig = {
     tagline: "Coffee. Conversation. Crafted Slowly.",
     subTagline: "Specialty Roastery & Artisanal Kitchen",
     shortBio: "An intimate sanctuary designed for the art of unhurried mornings, single-origin extractions, and quiet architectural luxury in the heart of Haryana.",
+    whyVisit: "Single-origin micro-lots roasted in-house, 48-hour cold-fermented wild sourdough, and slow morning rituals in an intimate architectural space.",
     establishedYear: "EST. 2024",
     currencySymbol: "₹",
   },
@@ -35,6 +45,8 @@ export const defaultCafeConfig: CafeConfig = {
     whatsappMessage: "Hey, I would like to book a seat at your cafe",
     swiggyUrl: "https://www.swiggy.com",
     zomatoUrl: "https://www.zomato.com",
+    orderingUrl: "https://www.swiggy.com",
+    bookingUrl: "https://wa.me/919140225637?text=Hey,%20I%20would%20like%20to%20book%20a%20seat%20at%20your%20cafe",
     instagramHandle: "@emberandoak",
     instagramUrl: "https://instagram.com",
     googleMapsUrl: "https://maps.google.com/?q=Panipat+Haryana",
@@ -43,6 +55,40 @@ export const defaultCafeConfig: CafeConfig = {
       time: "8:00 AM — 11:00 PM",
       kitchenClose: "Kitchen closes at 10:15 PM",
     },
+  },
+
+  reviews: {
+    rating: 4.8,
+    maxRating: 5.0,
+    reviewCount: "350+ Google reviews",
+    googleReviewsUrl: "https://maps.google.com/?q=Panipat+Haryana",
+    summary: "Consistently rated the highest tier specialty coffee destination and artisanal bakery in Haryana.",
+    items: [
+      {
+        id: "r1",
+        author: "Rohan Malhotra",
+        rating: 5,
+        date: "2 weeks ago",
+        visitContext: "Architect & Studio Lead · Regular Guest",
+        quote: "The single-origin Ethiopian pour-over and the silence of the solarium make this my sanctuary. You can immediately feel the architectural intention in every charred timber joint and every extraction.",
+      },
+      {
+        id: "r2",
+        author: "Dr. Ananya Sharma",
+        rating: 5,
+        date: "1 month ago",
+        visitContext: "Specialty Coffee Enthusiast",
+        quote: "Finally, a genuine third-wave café that calibrates extraction temperature, water minerals, and bean elevation with absolute reverence. The Basque cheesecake is nothing short of otherworldly.",
+      },
+      {
+        id: "r3",
+        author: "Kabir & Meera Sethi",
+        rating: 5,
+        date: "3 weeks ago",
+        visitContext: "Weekend Brunch Regulars",
+        quote: "The 48-hour cold-fermented wild sourdough with whipped ricotta and poached figs on a Sunday morning is our non-negotiable ritual. Warm, hospitable, and beautifully unhurried.",
+      },
+    ],
   },
 
   featuredDish: {
@@ -129,6 +175,7 @@ export const defaultCafeConfig: CafeConfig = {
     { id: 'breakfast', label: 'BREAKFAST', countNote: 'Served till 2:00 PM' },
     { id: 'bakes', label: 'BAKES', countNote: 'Fresh out of the deck oven' },
     { id: 'desserts', label: 'DESSERTS', countNote: 'Small batch confectionery' },
+    { id: 'specials', label: 'SPECIALS', countNote: 'Seasonal chef & roaster creations' },
   ],
 
   menuItems: [
@@ -315,6 +362,41 @@ export const defaultCafeConfig: CafeConfig = {
       formattedPrice: '₹270',
       category: 'desserts',
       image: 'https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&q=85&w=800',
+    },
+
+    // Seasonal Specials
+    {
+      id: 'sp1',
+      name: 'Cascara Rose Fizz',
+      description: 'Sparkling cascara tea elixir infused with Damascus rose petals, pink peppercorn syrup, and chilled single-estate espresso float.',
+      price: 260,
+      formattedPrice: '₹260',
+      category: 'specials',
+      badge: 'Limited Run',
+      isSignature: true,
+      originNotes: 'Coffee Cherry Upcycle · Sparkling',
+      image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&q=85&w=800',
+    },
+    {
+      id: 'sp2',
+      name: 'Pistachio Cardamom Cruffin',
+      description: 'Hybrid croissant-muffin rolled in green cardamom sugar, filled with slow-roasted Sicilian pistachio diplomat cream.',
+      price: 240,
+      formattedPrice: '₹240',
+      category: 'specials',
+      badge: 'Deck Oven Special',
+      isSignature: true,
+      image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=85&w=800',
+    },
+    {
+      id: 'sp3',
+      name: 'Smoked Burrata & Charred Peach',
+      description: 'Local artisanal burrata, wood-grilled yellow peaches, basil oil, and reduction of 12-year balsamic on warm seeded sourdough.',
+      price: 390,
+      formattedPrice: '₹390',
+      category: 'specials',
+      badge: 'Chef Feature',
+      image: 'https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&q=85&w=800',
     },
   ],
 

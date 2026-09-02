@@ -17,6 +17,7 @@ import FeaturedDish from './components/FeaturedDish';
 import StorySection from './components/StorySection';
 import AtmosphereSection from './components/AtmosphereSection';
 import GallerySection from './components/GallerySection';
+import ReviewsSection from './components/ReviewsSection';
 import InstagramSection from './components/InstagramSection';
 import VisitSection from './components/VisitSection';
 import FinalCTA from './components/FinalCTA';
@@ -117,7 +118,10 @@ export default function App() {
         {/* 8. Art-Directed Gallery & Fullscreen Lightbox */}
         <GallerySection config={cafeConfig} />
 
-        {/* 9. Dispatches & Instagram Social Feed */}
+        {/* 9. Verified Social Proof & Google Reviews */}
+        <ReviewsSection config={cafeConfig} />
+
+        {/* 10. Dispatches & Instagram Social Feed */}
         <InstagramSection config={cafeConfig} />
 
         {/* 10. Visit & Custom Architectural Map */}

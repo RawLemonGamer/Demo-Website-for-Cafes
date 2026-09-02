@@ -1,6 +1,6 @@
 import { useState, MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Flame, Coffee, Utensils, X, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { Sparkles, Flame, Coffee, Utensils, X, ArrowUpRight, MessageCircle, FileText, Printer } from 'lucide-react';
 import { CafeConfig, MenuItem } from '../types';
 import DeliveryPartners from './DeliveryPartners';
 
@@ -13,6 +13,7 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
   const [activeCategory, setActiveCategory] = useState<MenuItem['category']>('coffee');
   const [hoveredItem, setHoveredItem] = useState<MenuItem | null>(null);
   const [selectedMobileItem, setSelectedMobileItem] = useState<MenuItem | null>(null);
+  const [isFullMenuOpen, setIsFullMenuOpen] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const filteredItems = config.menuItems.filter(
@@ -33,6 +34,8 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
         return <Flame className="w-3.5 h-3.5" />;
       case 'desserts':
         return <Sparkles className="w-3.5 h-3.5" />;
+      case 'specials':
+        return <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />;
     }
   };
 
@@ -85,9 +88,18 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
             <span>·</span>
             <span>SEASONAL SELECTION</span>
           </div>
-          <span className="text-xs font-sans-clean tracking-widest text-[#A39F99] uppercase hidden sm:inline">
-            ALL PRICES INCLUSIVE OF TAXES
-          </span>
+          <div className="flex items-center space-x-4">
+            <span className="text-xs font-sans-clean tracking-widest text-[#A39F99] uppercase hidden sm:inline">
+              ALL PRICES INCLUSIVE OF TAXES
+            </span>
+            <button
+              onClick={() => setIsFullMenuOpen(true)}
+              className="inline-flex items-center space-x-1.5 text-xs font-sans-clean font-semibold tracking-wider text-[#8B5E3C] hover:text-[#D4AF37] uppercase transition-colors"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Full Menu Overview</span>
+            </button>
+          </div>
         </div>
 
         {/* Title and Category Switcher */}
@@ -189,8 +201,32 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
           ))}
         </div>
 
+        {/* View Full Menu CTA Banner */}
+        <div className="mt-14 flex flex-col sm:flex-row items-center justify-between p-6 rounded-2xl bg-[#141414] border border-white/10 gap-4">
+          <div className="flex items-center space-x-3">
+            <div className="p-3 rounded-xl bg-[#8B5E3C]/15 border border-[#8B5E3C]/30 text-[#8B5E3C]">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="font-serif-luxury text-lg sm:text-xl text-[#F5F2ED]">
+                Looking for the full seasonal catalog?
+              </h4>
+              <p className="text-xs text-[#A39F99] font-sans-clean">
+                Browse our entire selection of espresso, pour-overs, sourdough tartines, fresh deck-oven bakes, and confectionery.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsFullMenuOpen(true)}
+            data-cursor="button"
+            className="w-full sm:w-auto px-6 py-3 rounded-full border border-[#8B5E3C] hover:bg-[#8B5E3C] text-[#8B5E3C] hover:text-[#0C0C0C] text-xs font-sans-clean font-bold tracking-widest uppercase transition-all duration-300 shrink-0"
+          >
+            VIEW FULL MENU
+          </button>
+        </div>
+
         {/* Delivery Partners Order Online Banner */}
-        <div className="mt-14">
+        <div className="mt-10">
           <DeliveryPartners config={config} variant="banner" />
         </div>
 
@@ -234,39 +270,32 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
               data-lenis-prevent="true"
               className="relative z-10 w-full sm:max-w-md bg-[#181818] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl overflow-hidden shadow-2xl max-h-[85vh] flex flex-col"
             >
-              {/* Dish Photo */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0C0C0C]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0C0C0C] shrink-0">
                 <img
                   src={selectedMobileItem.image}
                   alt={selectedMobileItem.name}
-                  className="w-full h-full object-cover filter brightness-[0.95]"
+                  className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-transparent to-transparent" />
                 <button
                   onClick={() => setSelectedMobileItem(null)}
-                  className="absolute top-4 right-4 p-2 rounded-full bg-[#0C0C0C]/80 backdrop-blur-md text-[#F5F2ED] hover:text-[#8B5E3C]"
-                  aria-label="Close Preview"
+                  className="absolute top-4 right-4 p-2 rounded-full bg-[#0C0C0C]/70 text-[#F5F2ED] hover:text-[#8B5E3C] transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
+                {selectedMobileItem.badge && (
+                  <span className="absolute bottom-4 left-4 text-[10px] font-sans-clean font-semibold tracking-widest uppercase px-2.5 py-1 rounded-full bg-[#8B5E3C] text-[#0C0C0C]">
+                    {selectedMobileItem.badge}
+                  </span>
+                )}
               </div>
 
-              {/* Content Details */}
-              <div className="p-6 space-y-4 overflow-y-auto">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    {selectedMobileItem.badge && (
-                      <span className="text-[10px] font-sans-clean font-semibold tracking-widest text-[#8B5E3C] uppercase block mb-1">
-                        {selectedMobileItem.badge}
-                      </span>
-                    )}
-                    <h3 className="font-serif-luxury text-2xl sm:text-3xl text-[#F5F2ED]">
-                      {selectedMobileItem.name}
-                    </h3>
-                  </div>
-
-                  <span className="font-serif-luxury text-2xl text-[#8B5E3C] font-light">
+              <div className="p-6 overflow-y-auto space-y-4">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-serif-luxury text-2xl text-[#F5F2ED]">
+                    {selectedMobileItem.name}
+                  </h3>
+                  <span className="font-serif-luxury text-2xl text-[#8B5E3C]">
                     {selectedMobileItem.formattedPrice}
                   </span>
                 </div>
@@ -276,32 +305,130 @@ export default function MenuSection({ config, onOpenReservation }: MenuSectionPr
                 </p>
 
                 {selectedMobileItem.originNotes && (
-                  <div className="p-3.5 rounded-xl bg-[#222222] border border-white/5 space-y-1">
-                    <span className="text-[10px] font-sans-clean tracking-widest text-[#8B5E3C] uppercase block font-semibold">
-                      Origin & Craft Notes
-                    </span>
-                    <p className="text-xs text-[#F5F2ED]/90 font-sans-clean">
-                      {selectedMobileItem.originNotes}
-                    </p>
+                  <div className="pt-2 border-t border-white/10 text-xs text-[#8B5E3C] font-mono">
+                    {selectedMobileItem.originNotes}
                   </div>
                 )}
 
-                <div className="pt-2 flex gap-3">
+                <div className="pt-4 flex gap-3">
                   <button
                     onClick={() => {
                       setSelectedMobileItem(null);
                       onOpenReservation();
                     }}
-                    className="flex-1 py-3.5 bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-semibold tracking-[0.2em] text-xs rounded-full shadow-lg active:scale-95 transition-all text-center"
+                    className="flex-1 py-3 text-center bg-[#8B5E3C] text-[#0C0C0C] font-sans-clean font-bold tracking-widest text-xs rounded-full"
                   >
-                    BOOK A SEAT TO TASTE
+                    RESERVE A SEAT
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Full Menu Modal (Curated catalog for sales demo) */}
+      <AnimatePresence>
+        {isFullMenuOpen && (
+          <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-8" data-lenis-prevent="true">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsFullMenuOpen(false)}
+              className="fixed inset-0 bg-[#0C0C0C]/90 backdrop-blur-xl"
+            />
+
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.94, opacity: 0, y: 20 }}
+              transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+              className="relative z-10 w-full max-w-4xl max-h-[90vh] bg-[#121212] border border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-[#F5F2ED]"
+            >
+              {/* Modal Header */}
+              <div className="p-6 sm:p-8 border-b border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                  <span className="text-[10px] font-sans-clean font-semibold tracking-[0.3em] text-[#8B5E3C] uppercase block mb-1">
+                    {config.brand.name} · COMPLETE CATALOG
+                  </span>
+                  <h3 className="font-serif-luxury text-2xl sm:text-3xl">
+                    Seasonal Gastronomy & Roasts
+                  </h3>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <button
+                    onClick={() => window.print()}
+                    className="hidden sm:inline-flex items-center space-x-1.5 px-4 py-2 rounded-full border border-white/10 text-xs font-sans-clean text-[#A39F99] hover:text-[#F5F2ED] transition-colors"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Print Menu</span>
                   </button>
                   <button
-                    onClick={() => setSelectedMobileItem(null)}
-                    className="py-3.5 px-5 bg-[#222222] text-[#A39F99] hover:text-[#F5F2ED] font-sans-clean font-medium tracking-[0.2em] text-xs rounded-full border border-white/10"
+                    onClick={() => setIsFullMenuOpen(false)}
+                    className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-[#A39F99] hover:text-[#F5F2ED] transition-colors"
                   >
-                    BACK
+                    <X className="w-5 h-5" />
                   </button>
+                </div>
+              </div>
+
+              {/* Modal Body: Organized by Category */}
+              <div className="p-6 sm:p-8 overflow-y-auto space-y-12">
+                {config.menuCategories.map((cat) => {
+                  const items = config.menuItems.filter((i) => i.category === cat.id);
+                  if (items.length === 0) return null;
+
+                  return (
+                    <div key={cat.id} className="space-y-6">
+                      <div className="flex items-baseline justify-between border-b border-[#8B5E3C]/30 pb-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="text-[#8B5E3C]">{getCategoryIcon(cat.id)}</span>
+                          <h4 className="font-serif-luxury text-2xl text-[#F5F2ED] tracking-wide uppercase">
+                            {cat.label}
+                          </h4>
+                        </div>
+                        <span className="text-xs font-sans-clean text-[#A39F99]">
+                          {cat.countNote}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+                        {items.map((item) => (
+                          <div key={item.id} className="flex flex-col justify-between py-2 border-b border-white/5">
+                            <div className="flex items-baseline justify-between gap-4">
+                              <div className="flex items-center space-x-2">
+                                <span className="font-serif-luxury text-lg text-[#F5F2ED]">
+                                  {item.name}
+                                </span>
+                                {item.badge && (
+                                  <span className="text-[8px] font-sans-clean uppercase px-1.5 py-0.5 rounded bg-[#8B5E3C]/20 text-[#8B5E3C]">
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="font-serif-luxury text-base text-[#8B5E3C]">
+                                {item.formattedPrice}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#A39F99] font-sans-clean mt-1">
+                              {item.description}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Modal Footer */}
+              <div className="p-6 border-t border-white/10 bg-[#161616] flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
+                <p className="text-xs text-[#A39F99] font-sans-clean">
+                  All items prepared daily in house. Vegetarian, vegan, and gluten-sensitive selections available.
+                </p>
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <DeliveryPartners config={config} variant="pills" />
                 </div>
               </div>
             </motion.div>

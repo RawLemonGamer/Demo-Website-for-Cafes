@@ -4,7 +4,7 @@ export interface MenuItem {
   description: string;
   price: number;
   formattedPrice: string;
-  category: 'coffee' | 'breakfast' | 'bakes' | 'desserts';
+  category: 'coffee' | 'breakfast' | 'bakes' | 'desserts' | 'specials';
   badge?: string;
   originNotes?: string;
   image: string;
@@ -46,12 +46,32 @@ export interface StoryStat {
   sublabel: string;
 }
 
+export interface Review {
+  id: string;
+  author: string;
+  rating: number;
+  date: string;
+  quote: string;
+  visitContext: string;
+  avatar?: string;
+}
+
+export interface CafeReviews {
+  rating: number;
+  maxRating: number;
+  reviewCount: string;
+  googleReviewsUrl: string;
+  summary: string;
+  items: Review[];
+}
+
 export interface CafeConfig {
   brand: {
     name: string;
     tagline: string;
     subTagline: string;
     shortBio: string;
+    whyVisit?: string;
     establishedYear: string;
     currencySymbol: string;
   };
@@ -71,6 +91,8 @@ export interface CafeConfig {
     whatsappMessage: string;
     swiggyUrl: string;
     zomatoUrl: string;
+    orderingUrl?: string;
+    bookingUrl?: string;
     instagramHandle: string;
     instagramUrl: string;
     googleMapsUrl: string;
@@ -80,6 +102,7 @@ export interface CafeConfig {
       kitchenClose: string;
     };
   };
+  reviews: CafeReviews;
   featuredDish: {
     label: string;
     name: string;

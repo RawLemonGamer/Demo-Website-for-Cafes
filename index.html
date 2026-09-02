@@ -10,6 +10,46 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Restaurant Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CafeOrCoffeeShop",
+      "name": "Ember & Oak",
+      "description": "Independent specialty coffee roastery, 48-hour sourdough bakery, and architectural sanctuary in Panipat, Haryana.",
+      "image": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&q=85&w=2400",
+      "servesCuisine": "Specialty Coffee, Artisanal Hearth Bakery, Brunch",
+      "priceRange": "₹₹",
+      "telephone": "+919140225637",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Sector 11, Model Town Extension",
+        "addressLocality": "Panipat",
+        "addressRegion": "Haryana",
+        "postalCode": "132103",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 29.3909,
+        "longitude": 76.9635
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "08:00",
+          "closes": "23:00"
+        }
+      ],
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.8",
+        "reviewCount": "350"
+      }
+    }
+    </script>
+
     <!-- Google Fonts: Cormorant Garamond, Italiana, Bodoni Moda, Cinzel, Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
